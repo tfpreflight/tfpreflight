@@ -38,6 +38,10 @@ The DB subnet group is left out on purpose. Some of the provider's own tests cre
 
 A security group with a `vpc_id` is checked against the groups in that VPC. One in a VPC that the same plan creates is not looked up, because a new VPC is empty.
 
+### Targets that the same plan creates
+
+When a reference points at something AWS says does not exist, and the plan creates a resource of that kind, tfpreflight can compare names only for the kinds it has read from the provider's source. These are IAM roles, instance profiles, key pairs, S3 buckets and ten other kinds (listed in [checks.md](checks.md)). For the other kinds, such as an SNS topic or a Secrets Manager secret, it still counts the check as one that could not finish, and says so, whenever the plan creates a resource of that kind. It does not guess.
+
 ### Create permissions that are only listed as "may call"
 
 For some resources, tfpreflight knows the AWS permission the create step needs, but not whether this apply will make the call. It does not guess. The result lists the call as *may call* and does not simulate it, so a missing permission gets no warning.
