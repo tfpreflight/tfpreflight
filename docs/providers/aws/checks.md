@@ -42,6 +42,14 @@ CloudWatch log group names are checked too, and so are security group names with
 
 For example, a subnet that uses an existing VPC ID. tfpreflight asks AWS whether the VPC exists, and blocks only when AWS clearly answers "not found".
 
+When AWS says the target does not exist, tfpreflight also asks whether the same plan creates it. If the plan creates a target with that name, the finding says it is created by the same plan, but only by value, so Terraform does not create it first. If the plan creates a target with another name, you get the plain warning that it does not exist. It compares names this way:
+
+- A name written as an ARN is compared by the name inside it. The partition must match, and so must the account and region when the ARN has them (an S3 bucket ARN has no account). An ARN from another account, region or partition is counted as a check that could not finish.
+- A name that differs only in letter case is counted as a check that could not finish, because some services treat such names as one.
+- For IAM roles, instance profiles, key pairs and S3 buckets (and ten other kinds: classic load balancers, Signer signing profiles, MemoryDB ACLs, clusters, snapshots and subnet groups, Neptune cluster parameter groups, EventBridge Scheduler schedule groups, Redshift snapshot schedules and QLDB ledgers), it reads the planned `name` or `name_prefix` (`key_name` or `key_name_prefix` for a key pair, `bucket` or `bucket_prefix` for a bucket). A plan that sets neither, or sets a value that is not known until apply, is counted as a check that could not finish.
+
+None of this blocks.
+
 An `aws_instance` is checked for three of these: its `subnet_id`, its `vpc_security_group_ids` and its `ami`. They warn and never block. An `ami` written as `resolve:ssm:...` is not looked up, because AWS resolves it at apply; it is counted as a check that could not finish.
 
 ## 4. AWS service quotas
