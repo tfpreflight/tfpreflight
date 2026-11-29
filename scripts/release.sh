@@ -10,14 +10,21 @@
 # the link to the release run for you to approve, and then waits until the
 # release is published and checks that it exists.
 #
+# On a Mac it also shows a notification when it prints the approval link, and
+# once more if the run is still waiting for approval 10 minutes later. On any
+# other system, or if the notification fails, it says nothing and goes on.
+#
 # Settings for tests only:
 #   TFP_RELEASE_POLL_SECONDS  seconds between checks while waiting (default 10)
 #   TFP_RELEASE_WAIT_MINUTES  how long to wait for each stage (default 60)
+#   TFP_RELEASE_REMIND_SECONDS  seconds before the second notification (default 600)
+#   TFP_RELEASE_UNAME  what to treat "uname -s" as (default: the real one)
 set -euo pipefail
 
 REPO="tfpreflight/tfpreflight"
 POLL="${TFP_RELEASE_POLL_SECONDS:-10}"
 WAIT_MIN="${TFP_RELEASE_WAIT_MINUTES:-60}"
+REMIND="${TFP_RELEASE_REMIND_SECONDS:-600}"
 
 fail() {
   echo "REFUSED: $*" >&2
@@ -28,13 +35,26 @@ ok() {
   echo "ok   $*"
 }
 
+# notify shows a Mac notification: notify TITLE MESSAGE. It does nothing on
+# other systems, and a failure never stops the release. The text goes to
+# osascript as arguments, never inside the script, so it cannot be read as code.
+# The script's argument 1 is the message and argument 2 is the title.
+notify() {
+  [ "${TFP_RELEASE_UNAME:-$(uname -s)}" = Darwin ] || return 0
+  command -v osascript > /dev/null || return 0
+  osascript \
+    -e 'on run argv' \
+    -e 'display notification (item 1 of argv) with title (item 2 of argv)' \
+    -e 'end run' -- "$2" "$1" > /dev/null 2>&1 || true
+}
+
 version=""
 go=0
 for arg in "$@"; do
   case "$arg" in
     --go) go=1 ;;
     -h | --help)
-      sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     -*) fail "unknown option $arg" ;;
@@ -168,14 +188,23 @@ echo "Approve the release here (environment: release):"
 echo "  $run_url"
 echo
 echo "Waiting for the run to finish (up to $WAIT_MIN minutes)..."
+notify "Approve the $tag release" "$run_url"
 
 last=""
+reminded=0
+approval_wait_start=$SECONDS
 while :; do
   state="$(gh run view "$run_id" --repo "$REPO" --json status,conclusion \
     --jq '"\(.status) \(.conclusion)"' || true)"
   if [ -n "$state" ] && [ "$state" != "$last" ]; then
     echo "  run: $state"
     last="$state"
+  fi
+  # "waiting" is a run that needs approval; once approved it is in_progress.
+  if [ "$reminded" = 0 ] && [[ "$state" == waiting* ]] \
+    && [ $((SECONDS - approval_wait_start)) -ge "$REMIND" ]; then
+    notify "Still waiting to approve $tag" "$run_url"
+    reminded=1
   fi
   case "$state" in
     "completed success") break ;;
