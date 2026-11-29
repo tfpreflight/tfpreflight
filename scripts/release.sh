@@ -11,13 +11,13 @@
 # release is published and checks that it exists.
 #
 # On a Mac it also shows a notification when it prints the approval link, and
-# once more if the run is still waiting for approval 10 minutes later. On any
-# other system, or if the notification fails, it says nothing and goes on.
+# again every 10 minutes for as long as the run is still waiting for approval.
+# On any other system, or if the notification fails, it says nothing and goes on.
 #
 # Settings for tests only:
 #   TFP_RELEASE_POLL_SECONDS  seconds between checks while waiting (default 10)
 #   TFP_RELEASE_WAIT_MINUTES  how long to wait for each stage (default 60)
-#   TFP_RELEASE_REMIND_SECONDS  seconds before the second notification (default 600)
+#   TFP_RELEASE_REMIND_SECONDS  seconds between reminders while waiting for approval (default 600)
 #   TFP_RELEASE_UNAME  what to treat "uname -s" as (default: the real one)
 set -euo pipefail
 
@@ -191,8 +191,7 @@ echo "Waiting for the run to finish (up to $WAIT_MIN minutes)..."
 notify "Approve the $tag release" "$run_url"
 
 last=""
-reminded=0
-approval_wait_start=$SECONDS
+last_notified=$SECONDS
 while :; do
   state="$(gh run view "$run_id" --repo "$REPO" --json status,conclusion \
     --jq '"\(.status) \(.conclusion)"' || true)"
@@ -201,10 +200,9 @@ while :; do
     last="$state"
   fi
   # "waiting" is a run that needs approval; once approved it is in_progress.
-  if [ "$reminded" = 0 ] && [[ "$state" == waiting* ]] \
-    && [ $((SECONDS - approval_wait_start)) -ge "$REMIND" ]; then
+  if [[ "$state" == waiting* ]] && [ $((SECONDS - last_notified)) -ge "$REMIND" ]; then
     notify "Still waiting to approve $tag" "$run_url"
-    reminded=1
+    last_notified=$SECONDS
   fi
   case "$state" in
     "completed success") break ;;

@@ -161,10 +161,13 @@ check "go: no osascript installed is fine" 0 "release v0.1.0-beta.7 is published
 make_osascript
 setup; printf 'waiting \nwaiting \nwaiting \ncompleted success\n' > "$FAKE/run_state_seq"
 TFP_RELEASE_WAIT_MINUTES=1 TFP_RELEASE_REMIND_SECONDS=0 check "go: still waiting for approval" 0 "release v0.1.0-beta.7 is published" -- 0.1.0-beta.7 --go
-assert "still waiting: one reminder, not one per poll" '[ "$(grep -c . "$FAKE/notified")" = 2 ] && grep -qF "Still waiting to approve v0.1.0-beta.7 | https://example.invalid/run/1" "$FAKE/notified"'
+assert "still waiting: a reminder each time the interval has passed" '[ "$(grep -c "Still waiting to approve v0.1.0-beta.7 | https://example.invalid/run/1" "$FAKE/notified")" = 3 ] && [ "$(grep -c "^Approve" "$FAKE/notified")" = 1 ]'
+setup; printf 'waiting \nwaiting \nwaiting \nwaiting \nwaiting \nwaiting \ncompleted success\n' > "$FAKE/run_state_seq"
+TFP_RELEASE_WAIT_MINUTES=1 TFP_RELEASE_POLL_SECONDS=1 TFP_RELEASE_REMIND_SECONDS=2 check "go: waiting across several intervals" 0 "release v0.1.0-beta.7 is published" -- 0.1.0-beta.7 --go
+assert "reminders follow the interval, not every poll" '[ "$(grep -c "^Still waiting" "$FAKE/notified")" -ge 2 ] && [ "$(grep -c "^Still waiting" "$FAKE/notified")" -le 3 ]'
 setup; printf 'waiting \nwaiting \nwaiting \ncompleted success\n' > "$FAKE/run_state_seq"
 TFP_RELEASE_WAIT_MINUTES=1 check "go: approved within the 10 minutes" 0 "release v0.1.0-beta.7 is published" -- 0.1.0-beta.7 --go
-assert "approved before the limit: no reminder" '[ "$(grep -c . "$FAKE/notified")" = 1 ]'
+assert "approved before the interval: no reminder" '[ "$(grep -c . "$FAKE/notified")" = 1 ]'
 setup; printf 'in_progress \nin_progress \ncompleted success\n' > "$FAKE/run_state_seq"
 TFP_RELEASE_WAIT_MINUTES=1 TFP_RELEASE_REMIND_SECONDS=0 check "go: already approved" 0 "release v0.1.0-beta.7 is published" -- 0.1.0-beta.7 --go
 assert "a run that is not waiting gets no reminder" '[ "$(grep -c . "$FAKE/notified")" = 1 ]'
