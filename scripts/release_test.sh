@@ -29,7 +29,13 @@ case "$1 $2" in
     esac ;;
   "run view")
     case "$args" in
-      *status,conclusion*) f run_state ;;
+      *status,conclusion*)
+        if [ -s "$FAKE/run_state_seq" ]; then
+          head -n 1 "$FAKE/run_state_seq"
+          tail -n +2 "$FAKE/run_state_seq" > "$FAKE/seq.tmp" && mv "$FAKE/seq.tmp" "$FAKE/run_state_seq"
+        else
+          f run_state
+        fi ;;
       *) echo "https://example.invalid/run/1" ;;
     esac ;;
   "release view") [ -f "$FAKE/release" ] && cat "$FAKE/release" || exit 1 ;;
@@ -37,6 +43,20 @@ case "$1 $2" in
 esac
 SHIM
 chmod +x "$ROOT/bin/gh"
+
+# A fake osascript. It writes the title and message of each notification to
+# $FAKE/notified, one line per call ("title | message"), and fails when $FAKE/osascript_fails exists.
+make_osascript() {
+  cat > "$ROOT/bin/osascript" <<'SHIM'
+#!/usr/bin/env bash
+[ -f "$FAKE/osascript_fails" ] && exit 1
+args=("$@")
+n=${#args[@]}
+echo "${args[$((n - 1))]} | ${args[$((n - 2))]}" >> "$FAKE/notified"
+SHIM
+  chmod +x "$ROOT/bin/osascript"
+}
+make_osascript
 
 cat > "$ROOT/gitconfig" <<CFG
 [user]
@@ -56,6 +76,7 @@ setup() {
   export GIT_CONFIG_GLOBAL="$ROOT/gitconfig"
   export PATH="$ROOT/bin:$PATH"
   export TFP_RELEASE_POLL_SECONDS=0 TFP_RELEASE_WAIT_MINUTES=0
+  export TFP_RELEASE_UNAME=Darwin TFP_RELEASE_REMIND_SECONDS=600
   git init -q --bare "$ROOT/remote.git"
   git init -q "$ROOT/work"
   cd "$ROOT/work" || exit 1
@@ -126,6 +147,32 @@ assert "go pushes the tag" 'remote_has_tag v0.1.0-beta.7'
 assert "tag is annotated" '[ "$(git -C "$ROOT/remote.git" cat-file -t refs/tags/v0.1.0-beta.7)" = tag ]'
 setup
 check "go prints the approval link" 0 "https://example.invalid/run/1" -- 0.1.0-beta.7 --go
+
+# --- Notifications (Mac only; osascript is faked) ---
+setup
+check "go on a Mac: still releases" 0 "release v0.1.0-beta.7 is published" -- 0.1.0-beta.7 --go
+assert "go on a Mac: one notification with the approval link" '[ "$(grep -c . "$FAKE/notified")" = 1 ] && grep -qF "Approve the v0.1.0-beta.7 release | https://example.invalid/run/1" "$FAKE/notified"'
+setup; TFP_RELEASE_UNAME=Linux check "go on Linux: still releases" 0 "release v0.1.0-beta.7 is published" -- 0.1.0-beta.7 --go
+assert "go on Linux: no notification" '[ ! -e "$FAKE/notified" ]'
+setup; touch "$FAKE/osascript_fails"
+check "go: a failing osascript does not stop the release" 0 "release v0.1.0-beta.7 is published" -- 0.1.0-beta.7 --go
+setup; rm "$ROOT/bin/osascript"
+check "go: no osascript installed is fine" 0 "release v0.1.0-beta.7 is published" -- 0.1.0-beta.7 --go
+make_osascript
+setup; printf 'waiting \nwaiting \nwaiting \ncompleted success\n' > "$FAKE/run_state_seq"
+TFP_RELEASE_WAIT_MINUTES=1 TFP_RELEASE_REMIND_SECONDS=0 check "go: still waiting for approval" 0 "release v0.1.0-beta.7 is published" -- 0.1.0-beta.7 --go
+assert "still waiting: a reminder each time the interval has passed" '[ "$(grep -c "Still waiting to approve v0.1.0-beta.7 | https://example.invalid/run/1" "$FAKE/notified")" = 3 ] && [ "$(grep -c "^Approve" "$FAKE/notified")" = 1 ]'
+setup; printf 'waiting \nwaiting \nwaiting \nwaiting \nwaiting \nwaiting \ncompleted success\n' > "$FAKE/run_state_seq"
+TFP_RELEASE_WAIT_MINUTES=1 TFP_RELEASE_POLL_SECONDS=1 TFP_RELEASE_REMIND_SECONDS=2 check "go: waiting across several intervals" 0 "release v0.1.0-beta.7 is published" -- 0.1.0-beta.7 --go
+assert "reminders follow the interval, not every poll" '[ "$(grep -c "^Still waiting" "$FAKE/notified")" -ge 2 ] && [ "$(grep -c "^Still waiting" "$FAKE/notified")" -le 3 ]'
+setup; printf 'waiting \nwaiting \nwaiting \ncompleted success\n' > "$FAKE/run_state_seq"
+TFP_RELEASE_WAIT_MINUTES=1 check "go: approved within the 10 minutes" 0 "release v0.1.0-beta.7 is published" -- 0.1.0-beta.7 --go
+assert "approved before the interval: no reminder" '[ "$(grep -c . "$FAKE/notified")" = 1 ]'
+setup; printf 'in_progress \nin_progress \ncompleted success\n' > "$FAKE/run_state_seq"
+TFP_RELEASE_WAIT_MINUTES=1 TFP_RELEASE_REMIND_SECONDS=0 check "go: already approved" 0 "release v0.1.0-beta.7 is published" -- 0.1.0-beta.7 --go
+assert "a run that is not waiting gets no reminder" '[ "$(grep -c . "$FAKE/notified")" = 1 ]'
+setup; check "dry run: no notification" 0 "All checks passed" -- 0.1.0-beta.7
+assert "dry run shows nothing" '[ ! -e "$FAKE/notified" ]'
 
 setup; echo "completed failure" > "$FAKE/run_state"; check "go: run fails" 1 "ended with: failure" -- 0.1.0-beta.7 --go
 setup; rm "$FAKE/release"; check "go: release missing" 1 "does not exist" -- 0.1.0-beta.7 --go
