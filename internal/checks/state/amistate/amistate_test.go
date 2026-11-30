@@ -98,17 +98,12 @@ func TestTemplateGetsNoArchitectureTest(t *testing.T) {
 	}
 }
 
-func TestInstanceKeepsOnlyTheArchitectureTest(t *testing.T) {
-	inst := func(image, typ string) model.PlannedChange {
-		return model.PlannedChange{
-			Address: "aws_instance.i", ResourceType: "aws_instance", Action: model.ActionCreate,
-			After: map[string]any{"ami": image, "instance_type": typ},
-		}
+func TestInstanceIsLeftToTheDependencyCheck(t *testing.T) {
+	inst := model.PlannedChange{
+		Address: "aws_instance.i", ResourceType: "aws_instance", Action: model.ActionCreate,
+		After: map[string]any{"ami": armImage, "instance_type": "m5.large"},
 	}
-	if got, err := runWith(t, world, inst(gone, "m5.large")); err != nil || len(got) != 0 {
-		t.Fatalf("missing image on aws_instance belongs to the dependency check: %+v, %v", got, err)
-	}
-	if got, err := runWith(t, world, inst(armImage, "m5.large")); err != nil || len(got) != 1 {
+	if got, err := runWith(t, world, inst); err != nil || len(got) != 0 {
 		t.Fatalf("got %+v, %v", got, err)
 	}
 }

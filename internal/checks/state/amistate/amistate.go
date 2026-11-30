@@ -14,9 +14,9 @@
 //     the instance type's SupportedArchitectures from ec2:DescribeInstanceTypes.
 //     Launching such a pair is always refused.
 //
-// aws_instance gets only the architecture test, because the dependency check
-// already covers a missing image there. A launch template gets only the
-// not-found test, because a group can override its instance type.
+// aws_instance is left to the dependency check, which already looks up its
+// image once. A launch template gets only the not-found test, because a group
+// can override its instance type.
 //
 // Nothing is flagged for an image ID that is not a literal in the plan, for a
 // resource that uses another provider configuration (it may be another region
@@ -76,18 +76,15 @@ type target struct {
 	// instanceType is the field next to the image, in the same object. It is
 	// empty when no architecture test applies.
 	instanceType string
-	// archOnly skips the not-found test, for a resource another check covers.
-	archOnly bool
 }
 
 var targets = []target{
-	{"aws_launch_configuration", "image_id", "instance_type", false},
+	{"aws_launch_configuration", "image_id", "instance_type"},
 	// A group can override a template's instance type, so the template gets no
 	// architecture test.
-	{"aws_launch_template", "image_id", "", false},
-	{"aws_spot_instance_request", "ami", "instance_type", false},
-	{"aws_spot_fleet_request", "launch_specification.ami", "launch_specification.instance_type", false},
-	{"aws_instance", "ami", "instance_type", true},
+	{"aws_launch_template", "image_id", ""},
+	{"aws_spot_instance_request", "ami", "instance_type"},
+	{"aws_spot_fleet_request", "launch_specification.ami", "launch_specification.instance_type"},
 }
 
 var imageID = regexp.MustCompile(`^ami-[0-9a-f]{8}([0-9a-f]{9})?$`)
@@ -109,7 +106,6 @@ type reference struct {
 	path         string
 	image        string
 	instanceType string
-	archOnly     bool
 }
 
 func run(ctx context.Context, in registry.Input) ([]model.Finding, error) {
@@ -150,7 +146,7 @@ func references(change model.PlannedChange, t target) []reference {
 	var refs []reference
 	for _, lit := range planattr.Strings(change, t.image) {
 		if lit.Changed && imageID.MatchString(lit.Value) {
-			refs = append(refs, reference{change.Address, lit.Path, lit.Value, types[parent(lit.Path)], t.archOnly})
+			refs = append(refs, reference{change.Address, lit.Path, lit.Value, types[parent(lit.Path)]})
 		}
 	}
 	return refs
@@ -231,9 +227,6 @@ func judge(ctx context.Context, a *asker, r reference) (*model.Finding, error) {
 		return nil, err
 	}
 	if !img.found {
-		if r.archOnly {
-			return nil, nil
-		}
 		f := notFound(r)
 		return &f, nil
 	}
