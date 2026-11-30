@@ -1,0 +1,1 @@
+- New shadow check `instance-type-offering` (class 5): warns when an instance or spot request names a zone that does not offer its instance type. It never blocks.
