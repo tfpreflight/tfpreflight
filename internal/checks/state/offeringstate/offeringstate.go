@@ -118,7 +118,7 @@ func collect(in registry.Input) []pair {
 		}
 		zones := planattr.Strings(change, "availability_zone")
 		types := planattr.Strings(change, "instance_type")
-		if len(zones) != 1 || len(types) != 1 || !(zones[0].Changed || types[0].Changed) {
+		if len(zones) != 1 || len(types) != 1 || (!zones[0].Changed && !types[0].Changed) {
 			continue
 		}
 		zone, typ := zones[0].Value, types[0].Value
