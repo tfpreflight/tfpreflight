@@ -52,7 +52,7 @@ Minor notes (informational findings) aren't listed. `--all` shows them, together
 | `✓ No problems found in the checks tfpreflight ran.` | Nothing was found by the checks tfpreflight has rules for, and every resource had its checks finish. It does not mean everything was checked: the line under it can say how many resources had no name, reference or quota rule. |
 | `! No problems found in the checks that finished.` | Nothing was found, but at least one resource had a check that could not finish, so there is no green tick. The line under it says how many. Read `--details` for which checks and why. |
 | `! AWS checks did not run: <reason>.` | tfpreflight only read your plan, for example because there are no cloud credentials or the region is unknown. The next line says what to do. |
-| `! AWS checks failed: <reason>.` | tfpreflight reached your cloud provider, but it refused or failed every question, usually because the identity is missing read permissions. |
+| `! AWS checks failed: <reason>.` | tfpreflight reached your cloud provider, but it refused or failed every question, usually because the identity is missing read permissions. When the reason is `AWS returned an unexpected error`, tfpreflight also writes the original error text to stderr (account numbers and ARNs shortened, at most 5 errors), so a one-off failure leaves a trace. `--debug` prints every diagnostic. |
 | `! Nothing was checked in AWS.` | Only checks that read the plan finished. |
 | `! Nothing could be checked.` | No check finished for any resource. |
 

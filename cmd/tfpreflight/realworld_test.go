@@ -113,7 +113,7 @@ func runRealWorldCheck(t *testing.T) (summary, details string, document report.D
 	for name, flags := range map[string][]string{"summary": {"--format=text"}, "details": {"--format=text", "--details"}, "json": {"--format=json"}} {
 		var out, diagnostics bytes.Buffer
 		code := runRoot(context.Background(), rootWithServices(services), append([]string{"check", "--plan=plan.json"}, flags...), &out, &diagnostics)
-		if code != exitSuccess || diagnostics.Len() != 0 {
+		if code != exitSuccess || !onlyUnrecognisedErrorNote(diagnostics.String()) {
 			t.Fatalf("%s: exit %d, stderr %q", name, code, diagnostics.String())
 		}
 		outputs[name] = out.String()
@@ -125,6 +125,24 @@ func runRealWorldCheck(t *testing.T) (summary, details string, document report.D
 }
 
 var accountID = regexp.MustCompile(`\b[0-9]{12}\b`)
+
+// onlyUnrecognisedErrorNote reports whether stderr is empty or holds nothing but
+// the note that gives the original text of an AWS error the result calls
+// "unexpected". That note may not show an ARN or an account number.
+func onlyUnrecognisedErrorNote(stderr string) bool {
+	if stderr == "" {
+		return true
+	}
+	if strings.Contains(stderr, "arn:") || accountID.MatchString(stderr) {
+		return false
+	}
+	for _, line := range strings.Split(strings.TrimSuffix(stderr, "\n"), "\n") {
+		if !strings.HasPrefix(line, "tfpreflight: AWS returned an error that tfpreflight does not recognise.") && !strings.HasPrefix(line, "tfpreflight:   ") {
+			return false
+		}
+	}
+	return true
+}
 
 // assertShortResult checks the default output: short, naming no account or
 // ARN, with the header and the result the JSON verdict implies.

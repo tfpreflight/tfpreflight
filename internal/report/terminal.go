@@ -7,6 +7,7 @@ import (
 	"io"
 	"regexp"
 	"slices"
+	"sort"
 	"strings"
 	"text/tabwriter"
 
@@ -353,7 +354,7 @@ func friendlyAWSFailure(reason string) string {
 	lower := strings.ToLower(reason)
 	switch {
 	case lower == "":
-		return "AWS returned an unexpected error"
+		return unexpectedAWSError
 	case strings.Contains(lower, "no aws credentials") || strings.Contains(lower, "no credential providers"):
 		return "no AWS credentials were found"
 	case strings.Contains(lower, "expiredtoken") || strings.Contains(lower, "expired token") || strings.Contains(lower, "requestexpired"):
@@ -363,10 +364,72 @@ func friendlyAWSFailure(reason string) string {
 	case strings.Contains(lower, "timeout"), strings.Contains(lower, "deadline exceeded"), strings.Contains(lower, "connection refused"), strings.Contains(lower, "no such host"), strings.Contains(lower, "network is unreachable"), strings.Contains(lower, "dial tcp"):
 		return "AWS could not be reached"
 	case httpStatus.MatchString(reason):
-		return "AWS returned an unexpected HTTP error"
+		return unexpectedAWSHTTPError
 	default:
-		return "AWS returned an unexpected error"
+		return unexpectedAWSError
 	}
+}
+
+// The two reasons friendlyAWSFailure gives when it cannot tell what went wrong.
+const (
+	unexpectedAWSError     = "AWS returned an unexpected error"
+	unexpectedAWSHTTPError = "AWS returned an unexpected HTTP error"
+)
+
+var accountNumber = regexp.MustCompile(`\b[0-9]{12}\b`)
+
+// shareable shortens an AWS error text for a log that may be shared: an ARN is
+// cut to its resource part, a 12-digit account number is hidden, and a long
+// text is cut off.
+func shareable(text string) string {
+	text = accountNumber.ReplaceAllString(withoutARNs(strings.Join(strings.Fields(text), " ")), "<account>")
+	if runes := []rune(text); len(runes) > 600 {
+		text = string(runes[:600]) + "…"
+	}
+	return text
+}
+
+// UnclassifiedAWSErrors is the original text of the AWS errors behind a result
+// line that can only say "AWS returned an unexpected error": each once,
+// shortened by shareable, in a stable order. It is empty for every other
+// result, including a run where AWS answered some questions with an error
+// the report already handles. Without it a one-off error leaves no trace.
+func (r Report) UnclassifiedAWSErrors() []string {
+	verdict := r.Verdict()
+	failed := strings.HasPrefix(verdict, "PARTIAL - AWS checks failed: ")
+	// "did not run" shows the raw reason, except when the account could not be
+	// confirmed: then it shows the short reason, as "failed" does.
+	notRun := strings.HasPrefix(verdict, "PARTIAL - AWS checks did not run: inspection account identity unavailable")
+	if !failed && !notRun {
+		return nil
+	}
+	seen := map[string]bool{}
+	var texts []string
+	add := func(reason string) {
+		if reason == "" {
+			return
+		}
+		if friendly := friendlyAWSFailure(reason); friendly != unexpectedAWSError && friendly != unexpectedAWSHTTPError {
+			return
+		}
+		if text := shareable(reason); !seen[text] {
+			seen[text] = true
+			texts = append(texts, text)
+		}
+	}
+	if notRun {
+		add(r.AWSContext.Unresolved)
+	} else {
+		for _, finding := range r.Findings {
+			add(finding.AWSError)
+		}
+		for _, reason := range r.Coverage.AWSFailures {
+			add(reason)
+		}
+		add(r.AWSContext.InspectionUnavailable)
+	}
+	sort.Strings(texts)
+	return texts
 }
 
 type coverageStats struct {

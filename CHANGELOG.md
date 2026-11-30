@@ -5,6 +5,7 @@ All notable changes to tfpreflight are recorded here. Versions follow [Semantic 
 ## Unreleased
 
 - Changed: when a check could not finish for some resource, the result line no longer has a green tick. It reads `! No problems found in the checks that finished.` (yellow), with the line under it saying how many resources had a check that could not finish. A result where every check finished still reads `✓ No problems found in the checks tfpreflight ran.` The exit code and the JSON output do not change. Seen on a plan that adds more VPCs than the quota allows: the quota check cannot finish, and the old output showed a green tick.
+- Changed: when the result says `AWS returned an unexpected error` (or `unexpected HTTP error`), tfpreflight now also writes the original error text to stderr, without `--debug`. Account numbers are hidden and ARNs cut to their resource part, and at most 5 distinct errors are written. Before, the text was kept only for `--debug`, so a one-off failure could not be looked at afterwards. The result and the JSON output do not change.
 
 ## 0.1.0-beta.10 (2026-11-28)
 

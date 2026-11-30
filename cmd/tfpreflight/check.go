@@ -131,6 +131,29 @@ func (f *renderFormat) Type() string { return "format" }
 // String returns the selected format.
 func (f *renderFormat) String() string { return string(*f) }
 
+// maxUnclassifiedErrors is how many distinct unrecognised AWS errors one run
+// writes to the diagnostics without --debug.
+const maxUnclassifiedErrors = 5
+
+// noteUnclassifiedAWSErrors writes the original text of the AWS errors that the
+// result can only call "unexpected", so a one-off failure leaves a trace in the
+// log even when the run was not started with --debug. ARNs and account numbers
+// are shortened. It writes to the diagnostics, never to the result.
+func noteUnclassifiedAWSErrors(diagnostics io.Writer, rep report.Report) {
+	texts := rep.UnclassifiedAWSErrors()
+	if len(texts) == 0 {
+		return
+	}
+	_, _ = fmt.Fprintln(diagnostics, "tfpreflight: AWS returned an error that tfpreflight does not recognise. Original text, with ARNs and account numbers shortened:")
+	for i, text := range texts {
+		if i == maxUnclassifiedErrors {
+			_, _ = fmt.Fprintf(diagnostics, "tfpreflight:   (and %d more; run with --debug to see them)\n", len(texts)-i)
+			break
+		}
+		_, _ = fmt.Fprintln(diagnostics, "tfpreflight:   "+text)
+	}
+}
+
 func renderCheck(out, diagnostics io.Writer, outcome checkOutcome, options checkOptions) error {
 	if options.Debug {
 		for _, line := range outcome.Report.Diagnostics {
@@ -138,6 +161,8 @@ func renderCheck(out, diagnostics io.Writer, outcome checkOutcome, options check
 				return fmt.Errorf("write debug diagnostics: %w", err)
 			}
 		}
+	} else {
+		noteUnclassifiedAWSErrors(diagnostics, outcome.Report)
 	}
 	if options.Format == formatJSON {
 		if err := report.WriteJSON(out, outcome.Report.Document(outcome.ToolError)); err != nil {
