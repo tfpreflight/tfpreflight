@@ -131,20 +131,26 @@ func collect(changes []model.PlannedChange) []reference {
 			continue
 		}
 		for _, t := range targets {
-			if change.ResourceType != t.resource {
-				continue
+			if change.ResourceType == t.resource {
+				refs = append(refs, references(change, t)...)
 			}
-			types := map[string]string{}
-			if t.instanceType != "" {
-				for _, lit := range planattr.Strings(change, t.instanceType) {
-					types[parent(lit.Path)] = lit.Value
-				}
-			}
-			for _, lit := range planattr.Strings(change, t.image) {
-				if lit.Changed && imageID.MatchString(lit.Value) {
-					refs = append(refs, reference{change.Address, lit.Path, lit.Value, types[parent(lit.Path)], t.archOnly})
-				}
-			}
+		}
+	}
+	return refs
+}
+
+// references returns the literal, changed image IDs of one target in one change.
+func references(change model.PlannedChange, t target) []reference {
+	types := map[string]string{}
+	if t.instanceType != "" {
+		for _, lit := range planattr.Strings(change, t.instanceType) {
+			types[parent(lit.Path)] = lit.Value
+		}
+	}
+	var refs []reference
+	for _, lit := range planattr.Strings(change, t.image) {
+		if lit.Changed && imageID.MatchString(lit.Value) {
+			refs = append(refs, reference{change.Address, lit.Path, lit.Value, types[parent(lit.Path)], t.archOnly})
 		}
 	}
 	return refs
@@ -159,57 +165,90 @@ func parent(path string) string {
 	return ""
 }
 
+// asker asks AWS about each image and type once and remembers the answer.
+type asker struct {
+	lookup Lookup
+	images map[string]imageAnswer
+	types  map[string][]string
+}
+
 type imageAnswer struct {
 	arch  string
 	found bool
 }
 
-// evaluate asks about each image and type once. A failed lookup never hides a
-// finding already proven. If a lookup failed and nothing was proven, the error
-// is returned, so the run says "could not check".
+func (a *asker) image(ctx context.Context, id string) (imageAnswer, error) {
+	if img, ok := a.images[id]; ok {
+		return img, nil
+	}
+	arch, found, err := a.lookup.Image(ctx, id)
+	if err != nil {
+		return imageAnswer{}, err
+	}
+	a.images[id] = imageAnswer{arch, found}
+	return a.images[id], nil
+}
+
+func (a *asker) architectures(ctx context.Context, instanceType string) ([]string, error) {
+	if supported, ok := a.types[instanceType]; ok {
+		return supported, nil
+	}
+	supported, err := a.lookup.Architectures(ctx, instanceType)
+	if err != nil {
+		return nil, err
+	}
+	a.types[instanceType] = supported
+	return supported, nil
+}
+
+// evaluate judges each reference. A failed lookup never hides a finding already
+// proven. If a lookup failed and nothing was proven, the error is returned, so
+// the run says "could not check".
 func evaluate(ctx context.Context, lookup Lookup, refs []reference) ([]model.Finding, error) {
-	images := map[string]imageAnswer{}
-	types := map[string][]string{}
+	a := &asker{lookup, map[string]imageAnswer{}, map[string][]string{}}
 	var failure error
 	var findings []model.Finding
 	for _, r := range refs {
-		img, seen := images[r.image]
-		if !seen {
-			arch, found, err := lookup.Image(ctx, r.image)
-			if err != nil {
-				failure = err
-				continue
-			}
-			img = imageAnswer{arch, found}
-			images[r.image] = img
-		}
-		if !img.found {
-			if !r.archOnly {
-				findings = append(findings, notFound(r))
-			}
+		f, err := judge(ctx, a, r)
+		if err != nil {
+			failure = err
 			continue
 		}
-		if r.instanceType == "" || img.arch == "" {
-			continue
-		}
-		supported, seen := types[r.instanceType]
-		if !seen {
-			var err error
-			supported, err = lookup.Architectures(ctx, r.instanceType)
-			if err != nil {
-				failure = err
-				continue
-			}
-			types[r.instanceType] = supported
-		}
-		if len(supported) > 0 && !slices.Contains(supported, img.arch) {
-			findings = append(findings, mismatch(r, img.arch, supported))
+		if f != nil {
+			findings = append(findings, *f)
 		}
 	}
 	if len(findings) == 0 && failure != nil {
 		return nil, fmt.Errorf("ec2 lookup: %w", failure)
 	}
 	return findings, nil
+}
+
+// judge returns the finding for one reference, or nil.
+func judge(ctx context.Context, a *asker, r reference) (*model.Finding, error) {
+	img, err := a.image(ctx, r.image)
+	if err != nil {
+		return nil, err
+	}
+	if !img.found {
+		if r.archOnly {
+			return nil, nil
+		}
+		f := notFound(r)
+		return &f, nil
+	}
+	if r.instanceType == "" || img.arch == "" {
+		return nil, nil
+	}
+	supported, err := a.architectures(ctx, r.instanceType)
+	if err != nil {
+		return nil, err
+	}
+	if len(supported) > 0 && !slices.Contains(supported, img.arch) {
+		f := mismatch(r, img.arch, supported)
+		return &f, nil
+	}
+	return nil, nil
 }
 
 func notFound(r reference) model.Finding {
