@@ -44,33 +44,43 @@ func check(limits table, changes []model.PlannedChange) []model.Finding {
 		if change.Action != model.ActionCreate && change.Action != model.ActionUpdate && change.Action != model.ActionReplace {
 			continue
 		}
-		attributes := limits[change.ResourceType]
-		after, ok := change.After.(map[string]any)
-		if !ok || attributes == nil {
+		findings = append(findings, checkChange(limits[change.ResourceType], change)...)
+	}
+	return findings
+}
+
+// checkChange compares one planned change with its resource's limits.
+func checkChange(attributes map[string]*limit, change model.PlannedChange) []model.Finding {
+	after, ok := change.After.(map[string]any)
+	if !ok || attributes == nil {
+		return nil
+	}
+	names := make([]string, 0, len(attributes))
+	for name := range attributes {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	var findings []model.Finding
+	for _, name := range names {
+		value, present := after[name]
+		if !present || unknown(change.AfterUnknown, name) || unchanged(change, name, value) {
 			continue
 		}
-		names := make([]string, 0, len(attributes))
-		for name := range attributes {
-			names = append(names, name)
-		}
-		sort.Strings(names)
-		for _, name := range names {
-			value, present := after[name]
-			if !present || unknown(change.AfterUnknown, name) {
-				continue
-			}
-			// An update that leaves the value as it was cannot start to fail.
-			if change.Action == model.ActionUpdate {
-				if before, ok := change.Before.(map[string]any); ok && same(before[name], value) {
-					continue
-				}
-			}
-			if problems := violations(attributes[name], value); len(problems) > 0 {
-				findings = append(findings, finding(change, name, attributes[name], problems))
-			}
+		if problems := violations(attributes[name], value); len(problems) > 0 {
+			findings = append(findings, finding(change, name, attributes[name], problems))
 		}
 	}
 	return findings
+}
+
+// unchanged reports an update that leaves the value as it was. Such a value
+// cannot start to fail.
+func unchanged(change model.PlannedChange, name string, value any) bool {
+	if change.Action != model.ActionUpdate {
+		return false
+	}
+	before, ok := change.Before.(map[string]any)
+	return ok && same(before[name], value)
 }
 
 func unknown(afterUnknown any, name string) bool {
