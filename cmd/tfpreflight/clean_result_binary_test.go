@@ -117,12 +117,19 @@ func TestBuiltBinaryDoesNotSayFullyCheckedWhenOnlyPermissionsWere(t *testing.T) 
 // way the result must not read as everything having been checked.
 func TestBuiltBinaryDoesNotSayFullyCheckedForAnInstanceInAMissingSubnet(t *testing.T) {
 	out := builtCheckOutput(t, "testdata/realworld-cases/instance-in-missing-subnet")
-	if !strings.Contains(out, "✓ No problems found in the checks tfpreflight ran.") {
-		t.Errorf("output lacks the clean result line:\n%s", out)
-	}
 	permissionsOnly := "1 of 1 resource was only checked for permissions; tfpreflight has no other checks for it yet."
 	couldNotFinish := "1 of 1 resource had a check that could not finish."
-	if !strings.Contains(out, permissionsOnly) && !strings.Contains(out, couldNotFinish) {
+	switch {
+	case strings.Contains(out, couldNotFinish):
+		// A check that could not finish never gets a green tick.
+		if !strings.Contains(out, "! No problems found in the checks that finished.") || strings.Contains(out, "✓") {
+			t.Errorf("a check could not finish, so the result line must start with ! and there must be no green tick:\n%s", out)
+		}
+	case strings.Contains(out, permissionsOnly):
+		if !strings.Contains(out, "✓ No problems found in the checks tfpreflight ran.") {
+			t.Errorf("output lacks the clean result line:\n%s", out)
+		}
+	default:
 		t.Errorf("output says neither that the resource was only checked for permissions nor that a check could not finish:\n%s", out)
 	}
 	if strings.Contains(out, "fully") {
