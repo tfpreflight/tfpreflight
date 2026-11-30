@@ -94,10 +94,11 @@ func statementProblems(d policydoc.Doc, st map[string]any) []problem {
 	return out
 }
 
-// validEffect reports whether a value is Allow or Deny.
+// validEffect reports whether a value is Allow or Deny. Letter case is not
+// judged, because the grammar page does not say if IAM minds it.
 func validEffect(v any) bool {
 	e, ok := v.(string)
-	return ok && (e == "Allow" || e == "Deny")
+	return ok && (strings.EqualFold(e, "Allow") || strings.EqualFold(e, "Deny"))
 }
 
 // has reports whether the statement has any of the keys.

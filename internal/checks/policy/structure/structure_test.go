@@ -31,7 +31,7 @@ func TestEachBrokenRuleIsReported(t *testing.T) {
 		{"bad version", "aws_iam_policy", "policy", `{"Version":"2020-10-17","Statement":[{"Effect":"Allow","Action":"*","Resource":"*"}]}`, "version"},
 		{"no statement", "aws_iam_policy", "policy", `{"Version":"2012-10-17"}`, "statement-missing"},
 		{"no effect", "aws_iam_policy", "policy", `{"Statement":[{"Action":"*","Resource":"*"}]}`, "effect"},
-		{"effect in lower case", "aws_iam_policy", "policy", `{"Statement":[{"Effect":"allow","Action":"*","Resource":"*"}]}`, "effect"},
+		{"effect that is not allow or deny", "aws_iam_policy", "policy", `{"Statement":[{"Effect":"Permit","Action":"*","Resource":"*"}]}`, "effect"},
 		{"no action", "aws_iam_policy", "policy", `{"Statement":[{"Effect":"Allow","Resource":"*"}]}`, "action-missing"},
 		{"action and not action", "aws_iam_policy", "policy", `{"Statement":[{"Effect":"Allow","Action":"*","NotAction":"s3:*","Resource":"*"}]}`, "action-missing"},
 		{"no resource", "aws_iam_role_policy", "policy", `{"Statement":[{"Effect":"Allow","Action":"*"}]}`, "resource-missing"},
@@ -56,6 +56,7 @@ func TestRightPoliciesAreSilent(t *testing.T) {
 		{"not resource and star action", "aws_iam_policy", "policy", `{"Statement":[{"Effect":"Deny","Action":"*","NotResource":"arn:aws:s3:::x"}]}`},
 		{"trust", "aws_iam_role", "assume_role_policy", `{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"ec2.amazonaws.com"},"Action":"sts:AssumeRole"}]}`},
 		{"resource policy with a dashed sid", "aws_s3_bucket_policy", "policy", `{"Statement":[{"Sid":"allow-read","Effect":"Allow","Principal":"*","Action":"s3:GetObject","Resource":"*"},{"Sid":"allow-read","Effect":"Allow","NotPrincipal":{"AWS":"123456789012"},"Action":"s3:GetObject","Resource":"*"}]}`},
+		{"effect in lower case is not judged", "aws_iam_policy", "policy", `{"Statement":[{"Effect":"allow","Action":"*","Resource":"*"}]}`},
 		{"not json", "aws_iam_policy", "policy", `not json`},
 		{"empty sid twice", "aws_iam_policy", "policy", `{"Statement":[{"Sid":"","Effect":"Allow","Action":"*","Resource":"*"},{"Sid":"","Effect":"Allow","Action":"*","Resource":"*"}]}`},
 	}
