@@ -155,25 +155,29 @@ func resultLines(report Report) []string {
 		lines = append(lines, "! "+pluralize(summary.Warnings, "warning", "warnings")+" to check. Nothing found that is sure to make apply fail.")
 		lines = append(lines, coverageLines(report)...)
 	default:
-		if len(report.Coverage.Resources) == 0 {
-			lines = append(lines, "✓ No problems found. No AWS resources to check.")
-			break
-		}
-		if unfinishedResources(report) > 0 {
-			// A check that could not finish is not a clean check, so no green tick.
-			lines = append(lines, "! No problems found in the checks that finished.")
-		} else {
-			lines = append(lines, "✓ No problems found in the checks tfpreflight ran.")
-		}
-		if gaps := gapLines(report); len(gaps) > 0 {
-			lines = append(lines, withHint(gaps)...)
-		}
+		lines = append(lines, cleanResultLines(report)...)
 	}
 	switch _, classification := report.Failure(); classification {
 	case "warnings":
 		lines = append(lines, "  Exits 1 because --fail-on warning is set.")
 	case "partial":
 		lines = append(lines, "  Exits 1 because --fail-on-partial is set.")
+	}
+	return lines
+}
+
+// cleanResultLines is the result when nothing was found. A check that could
+// not finish is not a clean check, so that result has no green tick.
+func cleanResultLines(report Report) []string {
+	if len(report.Coverage.Resources) == 0 {
+		return []string{"✓ No problems found. No AWS resources to check."}
+	}
+	lines := []string{"✓ No problems found in the checks tfpreflight ran."}
+	if unfinishedResources(report) > 0 {
+		lines = []string{"! No problems found in the checks that finished."}
+	}
+	if gaps := gapLines(report); len(gaps) > 0 {
+		lines = append(lines, withHint(gaps)...)
 	}
 	return lines
 }
