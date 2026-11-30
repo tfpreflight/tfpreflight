@@ -12,8 +12,10 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	"github.com/tfpreflight/tfpreflight/internal/checks/conflicts"
 	"github.com/tfpreflight/tfpreflight/internal/checks/dependencies"
+	_ "github.com/tfpreflight/tfpreflight/internal/checks/enabled" // links the registered checks in
 	"github.com/tfpreflight/tfpreflight/internal/checks/permissions"
 	"github.com/tfpreflight/tfpreflight/internal/checks/quotas"
+	"github.com/tfpreflight/tfpreflight/internal/checks/registry"
 	"github.com/tfpreflight/tfpreflight/internal/packs"
 	"github.com/tfpreflight/tfpreflight/rules/model"
 )
@@ -138,8 +140,21 @@ func runChecks(ctx context.Context, checks awsChecks, run RunContext, changes []
 		outcome, err := checks.Dependencies(ctx, run, plan, providerVersion)
 		applyDependencyResults(&checked, outcome, err)
 	}
+	runRegistered(ctx, &checked, run, changes, providerVersion, plan)
 	appendRawAWSDiagnostics(&checked)
 	return checked, nil
+}
+
+// runRegistered adds what the registered checks find. They run last, so a
+// check that fails leaves the findings above untouched.
+func runRegistered(ctx context.Context, checked *Result, run RunContext, changes []model.PlannedChange, providerVersion string, plan []byte) {
+	input := registry.Input{Changes: changes, PlanJSON: plan, RulesVersion: providerVersion}
+	if run.Inspects() {
+		input.AWS = &registry.AWSAccess{Config: run.Config, Region: run.Region, Account: run.Account}
+	}
+	outcome := registry.Run(ctx, input)
+	checked.Findings = append(checked.Findings, outcome.Findings...)
+	checked.Debug = append(checked.Debug, outcome.Debug...)
 }
 
 // appendRawAWSDiagnostics keeps provider error details out of normal output.
