@@ -204,6 +204,11 @@ func TestSummaryColors(t *testing.T) {
 		t.Errorf("a clean result is not green:\n%q", out.String())
 	}
 	out.Reset()
+	Render(&out, Normalize(Input{ProviderVersion: "6.64.0", AWSContext: usEast1, Coverage: sixResources(4)}), Options{Color: true})
+	if !strings.Contains(out.String(), "\x1b[33m! No problems found in the checks that finished.") || strings.Contains(out.String(), "✓") {
+		t.Errorf("a result with a check that could not finish is not yellow, or still has a green tick:\n%q", out.String())
+	}
+	out.Reset()
 	Render(&out, blocking, Options{})
 	if escapeCodes.MatchString(out.String()) {
 		t.Errorf("plain output has escape codes:\n%q", out.String())

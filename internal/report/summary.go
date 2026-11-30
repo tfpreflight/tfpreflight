@@ -155,20 +155,29 @@ func resultLines(report Report) []string {
 		lines = append(lines, "! "+pluralize(summary.Warnings, "warning", "warnings")+" to check. Nothing found that is sure to make apply fail.")
 		lines = append(lines, coverageLines(report)...)
 	default:
-		if len(report.Coverage.Resources) == 0 {
-			lines = append(lines, "✓ No problems found. No AWS resources to check.")
-			break
-		}
-		lines = append(lines, "✓ No problems found in the checks tfpreflight ran.")
-		if gaps := gapLines(report); len(gaps) > 0 {
-			lines = append(lines, withHint(gaps)...)
-		}
+		lines = append(lines, cleanResultLines(report)...)
 	}
 	switch _, classification := report.Failure(); classification {
 	case "warnings":
 		lines = append(lines, "  Exits 1 because --fail-on warning is set.")
 	case "partial":
 		lines = append(lines, "  Exits 1 because --fail-on-partial is set.")
+	}
+	return lines
+}
+
+// cleanResultLines is the result when nothing was found. A check that could
+// not finish is not a clean check, so that result has no green tick.
+func cleanResultLines(report Report) []string {
+	if len(report.Coverage.Resources) == 0 {
+		return []string{"✓ No problems found. No AWS resources to check."}
+	}
+	lines := []string{"✓ No problems found in the checks tfpreflight ran."}
+	if unfinishedResources(report) > 0 {
+		lines = []string{"! No problems found in the checks that finished."}
+	}
+	if gaps := gapLines(report); len(gaps) > 0 {
+		lines = append(lines, withHint(gaps)...)
 	}
 	return lines
 }
@@ -199,11 +208,16 @@ func coverageLines(report Report) []string {
 	return []string{"  " + detailsHint}
 }
 
+// unfinishedResources counts the resources that had a check that could not finish.
+func unfinishedResources(report Report) int {
+	return len(report.Coverage.Resources) - report.Summary.Checked
+}
+
 // gapLines count the resources a clean result does not vouch for.
 func gapLines(report Report) []string {
 	total := len(report.Coverage.Resources)
 	var lines []string
-	if unfinished := total - report.Summary.Checked; unfinished > 0 {
+	if unfinished := unfinishedResources(report); unfinished > 0 {
 		lines = append(lines, fmt.Sprintf("  %d of %s had a check that could not finish.", unfinished, pluralize(total, "resource", "resources")))
 	}
 	if only := permissionsOnly(report.Coverage); only > 0 {
