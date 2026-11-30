@@ -45,6 +45,10 @@ func TestFriendlyAWSFailure(t *testing.T) {
 		"AccessDenied (HTTP 403)":                         "AWS denied the inspection role access",
 		"dial tcp: lookup sts.amazonaws.com: i/o timeout": "AWS could not be reached",
 		"iam:GetUser failed: HTTP 503, request ID abc":    "AWS returned an unexpected HTTP error",
+		"operation error EC2: DescribeVpcs, https response error StatusCode: 503, RequestID: abc, api error ServiceUnavailable: down":  "AWS returned an unexpected HTTP error",
+		"operation error EC2: DescribeVpcs, https response error StatusCode:500, RequestID: abc":                                       "AWS returned an unexpected HTTP error",
+		"operation error EC2: DescribeVpcs, https response error StatusCode: 403, RequestID: abc, api error UnauthorizedOperation: no": "AWS denied the inspection role access",
+		"the StatusCode field was 99999": "AWS returned an unexpected error",
 	} {
 		if got := friendlyAWSFailure(input); got != want {
 			t.Errorf("friendlyAWSFailure(%q) = %q, want %q", input, got, want)

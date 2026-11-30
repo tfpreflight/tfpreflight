@@ -345,7 +345,9 @@ func (r Report) mainAWSFailure() string {
 	return friendlyAWSFailure(main)
 }
 
-var httpStatus = regexp.MustCompile(`(?i)\bHTTP\s+[1-5][0-9]{2}\b`)
+// httpStatus matches both spellings of a status: "HTTP 503" and the AWS SDK's
+// "StatusCode: 503".
+var httpStatus = regexp.MustCompile(`(?i)\b(?:HTTP\s+|StatusCode:\s*)[1-5][0-9]{2}\b`)
 
 // friendlyAWSFailure turns an SDK or transport error into the short reason a
 // person needs in the verdict. The original error stays in diagnostics, which
