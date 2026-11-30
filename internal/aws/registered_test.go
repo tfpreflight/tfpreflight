@@ -2,6 +2,7 @@ package aws
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	sdk "github.com/aws/aws-sdk-go-v2/aws"
@@ -29,7 +30,18 @@ func TestRegisteredChecksRunWithTheRunsAWSSettings(t *testing.T) {
 
 	seen, checked = nil, Result{}
 	runRegistered(context.Background(), &checked, RunContext{Unresolved: "no credentials"}, nil, "6.64.0", nil)
-	if seen != nil || len(checked.Findings) != 0 || len(checked.Debug) != 1 {
+	if seen != nil || len(checked.Findings) != 0 || !hasLine(checked.Debug, "check wiring-probe: skipped") {
 		t.Fatalf("with no AWS the check should be skipped: seen=%v result=%+v", seen, checked)
 	}
+}
+
+// hasLine reports whether any line starts with the prefix. Other registered
+// checks may add lines of their own, so the test looks for its own.
+func hasLine(lines []string, prefix string) bool {
+	for _, line := range lines {
+		if strings.HasPrefix(line, prefix) {
+			return true
+		}
+	}
+	return false
 }
