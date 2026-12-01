@@ -1,0 +1,1 @@
+- New shadow check `kms-key-state` (class 7): warns when a plan names a KMS key that AWS reports as disabled or pending deletion. It never blocks and needs a KMS client to be linked before it can run.
