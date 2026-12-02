@@ -112,9 +112,6 @@ func (f *failOne) KeyState(_ context.Context, ref string) (string, error) {
 }
 
 func TestWhatIsNeverAsked(t *testing.T) {
-	arn := func(region, account string) string {
-		return "arn:aws:kms:" + region + ":" + account + ":key/" + keyA
-	}
 	unknown := volume(nil, model.ActionCreate)
 	unknown.AfterUnknown = map[string]any{"kms_key_id": true}
 	madeHere := volume(keyA, model.ActionCreate)
@@ -129,8 +126,6 @@ func TestWhatIsNeverAsked(t *testing.T) {
 		"unchanged":      unchanged,
 		"deleted":        volume(keyA, model.ActionDelete),
 		"aws managed":    volume("alias/aws/ebs", model.ActionCreate),
-		"other region":   volume(arn("eu-west-1", "123456789012"), model.ActionCreate),
-		"other account":  volume(arn("us-east-1", "999999999999"), model.ActionCreate),
 		"not a key":      volume("my-key", model.ActionCreate),
 		"other provider": otherProvider,
 	}
@@ -198,4 +193,66 @@ func TestRegistered(t *testing.T) {
 		}
 	}
 	t.Fatal("not registered")
+}
+
+func TestOwnKeyInABadStateGivesExactlyOneFinding(t *testing.T) {
+	ownARN := "arn:aws:kms:us-east-1:123456789012:key/" + keyA
+	for _, ref := range []string{keyA, ownARN} {
+		for _, state := range []string{"Disabled", "PendingDeletion", "PendingImport"} {
+			f := &fake{states: map[string]string{ref: state}}
+			got, err := runWith(t, f, volume(ref, model.ActionCreate))
+			if err != nil || len(got) != 1 || got[0].Resource != "aws_ebs_volume.v" || got[0].ID != FindingID {
+				t.Fatalf("%s %s: got %+v, %v", ref, state, got, err)
+			}
+			if len(f.calls) != 1 || f.calls[0] != ref {
+				t.Fatalf("%s %s: calls %v", ref, state, f.calls)
+			}
+		}
+	}
+}
+
+func TestKeyInAnotherAccountOrRegionIsCouldNotCheck(t *testing.T) {
+	for name, ref := range map[string]string{
+		"other region":       "arn:aws:kms:eu-west-1:123456789012:key/" + keyA,
+		"other account":      "arn:aws:kms:us-east-1:999999999999:key/" + keyA,
+		"alias other region": "arn:aws:kms:eu-west-1:123456789012:alias/mine",
+	} {
+		f := &fake{states: map[string]string{ref: "Disabled"}}
+		got, err := runWith(t, f, volume(ref, model.ActionCreate))
+		if len(got) != 0 {
+			t.Errorf("%s: a finding was returned: %+v", name, got)
+		}
+		if err == nil || !strings.Contains(err.Error(), "aws_ebs_volume.v kms_key_id") ||
+			!strings.Contains(err.Error(), "another account or region") {
+			t.Errorf("%s: err = %v", name, err)
+		}
+		if err != nil && (strings.Contains(err.Error(), "999999999999") || strings.Contains(err.Error(), "123456789012")) {
+			t.Errorf("%s: the error shows an account number: %v", name, err)
+		}
+		if len(f.calls) != 0 {
+			t.Errorf("%s: AWS was called for a foreign key: %v", name, f.calls)
+		}
+	}
+}
+
+func TestProvenFindingIsKeptNextToASkippedForeignKey(t *testing.T) {
+	foreign := volume("arn:aws:kms:eu-west-1:123456789012:key/"+keyB, model.ActionCreate)
+	foreign.Address = "aws_ebs_volume.far"
+	f := &fake{states: map[string]string{keyA: "Disabled"}}
+	got, err := runWith(t, f, volume(keyA, model.ActionCreate), foreign)
+	if err != nil || len(got) != 1 || got[0].Resource != "aws_ebs_volume.v" {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+	if len(f.calls) != 1 {
+		t.Fatalf("calls %v", f.calls)
+	}
+}
+
+func TestForeignKeyAndUsableOwnKeyIsStillCouldNotCheck(t *testing.T) {
+	foreign := volume("arn:aws:kms:us-east-1:999999999999:key/"+keyB, model.ActionCreate)
+	foreign.Address = "aws_ebs_volume.far"
+	got, err := runWith(t, &fake{states: map[string]string{keyA: "Enabled"}}, volume(keyA, model.ActionCreate), foreign)
+	if err == nil || len(got) != 0 || !strings.Contains(err.Error(), "aws_ebs_volume.far") {
+		t.Fatalf("got %+v, %v", got, err)
+	}
 }
