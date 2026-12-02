@@ -1,0 +1,1 @@
+- New shadow check `aws.api-input-limits` (class 20): compares planned values with the length, pattern, allowed values and number range in AWS's own API model, for attributes the provider does not check. It shows as information only, never blocks, and does nothing until a constraints pack ships.
