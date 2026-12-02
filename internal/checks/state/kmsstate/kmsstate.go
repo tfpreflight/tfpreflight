@@ -54,12 +54,11 @@ type KeyLookup interface {
 	KeyState(ctx context.Context, keyRef string) (string, error)
 }
 
-// ErrNoClient is returned when the program has no KMS client linked in yet.
-var ErrNoClient = errors.New("no KMS client is linked into this build")
+// ErrNoClient is returned when the run has no AWS settings to build a client from.
+var ErrNoClient = errors.New("no AWS settings to build a KMS client from")
 
-// NewLookup builds the lookup for a run. The adapter that calls kms:DescribeKey
-// replaces it; until then the check reports "could not check".
-var NewLookup = func(access *registry.AWSAccess) (KeyLookup, error) { return nil, ErrNoClient }
+// NewLookup builds the lookup for a run. Tests replace it.
+var NewLookup = newKMSLookup
 
 // target is one place in a resource where a key is named.
 type target struct {
