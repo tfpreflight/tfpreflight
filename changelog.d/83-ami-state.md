@@ -1,0 +1,1 @@
+- New shadow check `ami-state` (class 6): warns when a launch configuration, launch template, spot request or fleet names an image AWS cannot find, or an image and instance type of different architectures. It never blocks.
