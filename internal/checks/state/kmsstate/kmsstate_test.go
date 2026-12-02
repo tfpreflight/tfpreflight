@@ -181,8 +181,8 @@ func TestNestedBlockAndOneLookupPerKey(t *testing.T) {
 	}
 }
 
-func TestWithoutAClientTheCheckCouldNotFinish(t *testing.T) {
-	_, err := run(context.Background(), registry.Input{Changes: []model.PlannedChange{volume(keyA, model.ActionCreate)}, AWS: access})
+func TestWithoutAWSSettingsTheCheckCouldNotFinish(t *testing.T) {
+	_, err := run(context.Background(), registry.Input{Changes: []model.PlannedChange{volume(keyA, model.ActionCreate)}})
 	if !errors.Is(err, ErrNoClient) {
 		t.Fatalf("err = %v", err)
 	}
