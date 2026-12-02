@@ -1,0 +1,1 @@
+- The `kms-key-state` check now has a real KMS client (`kms:DescribeKey`), so it runs in shadow mode. A key AWS reports as not found is ignored, and any other KMS error means "could not check".
