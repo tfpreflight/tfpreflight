@@ -4,4 +4,5 @@ package enabled
 import (
 	_ "github.com/tfpreflight/tfpreflight/internal/checks/state/amistate"
 	_ "github.com/tfpreflight/tfpreflight/internal/checks/state/kmsstate"
+	_ "github.com/tfpreflight/tfpreflight/internal/checks/state/offeringstate"
 )
