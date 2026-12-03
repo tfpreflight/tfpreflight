@@ -1,0 +1,1 @@
+- `kms-key-state`: a KMS key ARN from another account or region is no longer dropped silently. No call is made for it, and when the check has no finding it reports "could not check" and names the resource.

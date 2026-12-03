@@ -17,9 +17,12 @@
 //
 // What is never flagged: a key made in the same plan (it does not exist yet),
 // a value that is unknown until apply, an AWS managed alias such as
-// alias/aws/ebs, a key in another account or region than the run, a key that
+// alias/aws/ebs, a key that
 // AWS says does not exist (that is the missing-reference check's job), and a
-// value that did not change in the plan. If AWS cannot be asked, or answers
+// value that did not change in the plan. A key ARN from another account or
+// region is not asked about either: no call is made for it, and when the check
+// has no finding it ends with "could not check" and names the resource. If
+// AWS cannot be asked, or answers
 // with an error or a throttle, the check could not finish and says no
 // finding.
 package kmsstate
@@ -104,15 +107,21 @@ func init() {
 }
 
 func run(ctx context.Context, in registry.Input) ([]model.Finding, error) {
-	refs := collect(in)
-	if len(refs) == 0 {
-		return nil, nil
+	refs, foreign := collect(in)
+	var findings []model.Finding
+	var err error
+	if len(refs) > 0 {
+		var lookup KeyLookup
+		if lookup, err = NewLookup(in.AWS); err != nil {
+			return nil, err
+		}
+		findings, err = evaluate(ctx, lookup, refs)
 	}
-	lookup, err := NewLookup(in.AWS)
-	if err != nil {
-		return nil, err
+	if len(findings) == 0 && len(foreign) > 0 {
+		skipped := fmt.Errorf("not checked: key is in another account or region (%s)", strings.Join(foreign, ", "))
+		return nil, errors.Join(err, skipped)
 	}
-	return evaluate(ctx, lookup, refs)
+	return findings, err
 }
 
 // reference is one literal key named by one resource.
@@ -123,9 +132,10 @@ type reference struct {
 	refuses []string
 }
 
-// collect finds every literal key in the plan that this run can ask about.
-func collect(in registry.Input) []reference {
-	var refs []reference
+// collect finds every literal key in the plan that this run can ask about. It
+// also returns the places that name a key in another account or region, as
+// "address path", because no call is made for those.
+func collect(in registry.Input) (refs []reference, foreign []string) {
 	for _, change := range in.Changes {
 		if change.ProviderConfigKey != "" && change.ProviderConfigKey != model.DefaultAWSProviderKey {
 			continue
@@ -135,32 +145,60 @@ func collect(in registry.Input) []reference {
 				continue
 			}
 			for _, lit := range planattr.Strings(change, t.path) {
-				if lit.Changed && askable(lit.Value, in.AWS) {
+				if !lit.Changed {
+					continue
+				}
+				switch classify(lit.Value, in.AWS) {
+				case askNow:
 					refs = append(refs, reference{change.Address, lit.Path, lit.Value, t.refuses})
+				case elsewhere:
+					foreign = append(foreign, change.Address+" "+lit.Path)
 				}
 			}
 		}
 	}
-	return refs
+	return refs, foreign
 }
 
-// askable says whether value is a customer key reference in this run's account
-// and region.
-func askable(value string, access *registry.AWSAccess) bool {
-	if strings.HasPrefix(value, "arn:") {
-		parts := strings.SplitN(value, ":", 6)
-		if len(parts) != 6 || parts[2] != "kms" {
-			return false
-		}
-		if access != nil && (parts[3] != access.Region || parts[4] != access.Account) {
-			return false
-		}
-		return askable(strings.TrimPrefix(parts[5], "key/"), nil)
+type scope int
+
+const (
+	// ignore is not a customer key reference.
+	ignore scope = iota
+	// askNow is a customer key in this run's account and region.
+	askNow
+	// elsewhere is a customer key ARN in another account or region.
+	elsewhere
+)
+
+// classify says what to do with a value.
+func classify(value string, access *registry.AWSAccess) scope {
+	if !strings.HasPrefix(value, "arn:") {
+		return bareScope(value)
 	}
+	parts := strings.SplitN(value, ":", 6)
+	if len(parts) != 6 || parts[2] != "kms" {
+		return ignore
+	}
+	if bareScope(strings.TrimPrefix(parts[5], "key/")) == ignore {
+		return ignore
+	}
+	if access != nil && (parts[3] != access.Region || parts[4] != access.Account) {
+		return elsewhere
+	}
+	return askNow
+}
+
+// bareScope handles a key ID or alias name, which AWS reads in the run's own
+// account and region.
+func bareScope(value string) scope {
 	if strings.HasPrefix(value, "alias/aws/") {
-		return false
+		return ignore
 	}
-	return keyID.MatchString(value) || aliasRE.MatchString(value)
+	if keyID.MatchString(value) || aliasRE.MatchString(value) {
+		return askNow
+	}
+	return ignore
 }
 
 // evaluate asks about each distinct key once. A lookup that fails does not
