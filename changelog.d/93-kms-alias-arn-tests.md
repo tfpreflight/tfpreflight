@@ -1,0 +1,1 @@
+- Added tests for `kms-key-state` with alias ARNs (own account, other account, other region). No behaviour change.
