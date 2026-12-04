@@ -75,6 +75,8 @@ aws/conflict/aws.json 6.69.1  adb021388c3ab9efdc98d04a1d9ee33243dc7ae3a91c7602d8
 aws/conflict/aws.json 6.7.0  412e712df15b34b0decba96b7cd9dd0fe86a5d7aea33b29dd1396da3acce8c8f
 aws/conflict/aws.json 6.70.0  17e66f0a55af57b402d3028d288fbb9547f404fec8a0b011ac2c6f0350426bdd
 aws/conflict/aws.json 6.71.0  8d4bc26061dc3a31aac4ca3023e75a12171d05b5e82f78b462f6c74390af2ca4
+aws/conflict/aws.json 6.72.0  3b46438162c681d5c594030f62375766d97a41dc50097c34d004d92f11f187c6
+aws/conflict/aws.json 6.73.0  699fdc21c72f8e246118198242aa29f35075ac53fdd39909e18229c03d13b428
 aws/conflict/aws.json 6.8.0  f7a06a60c6cb862b4dede66478175695a2d1d857546c999b4a4b7f9d571817f3
 aws/conflict/aws.json 6.9.0  f8242509f58374e71c4adb2886368ce0520085dc660b631af2f83f6ab18c2f74
 aws/conflict/generated-aws.json 5.100.0  f4134a6ef8a8f9eb5391b13683de2b95e66de23a7abbda3d1b7d2568c6d805dd
@@ -154,6 +156,8 @@ aws/conflict/generated-aws.json 6.69.1  34899551647cc06f7fe1ce6019a9eaadec46b0a7
 aws/conflict/generated-aws.json 6.7.0  c2c0939e4a9786aaaa2e40b785950aa4af3d1bd85e95cd554bf83543e7a20f2c
 aws/conflict/generated-aws.json 6.70.0  56c27620d23a9a047aaf7fe86081abe51671a71ffe714b6afb4a164a4c7d5831
 aws/conflict/generated-aws.json 6.71.0  f65b6a86503709d0544fe99abd7a9290f9ed1617323302504b4bf9ad9b4737a5
+aws/conflict/generated-aws.json 6.72.0  3280aad56084dfa8183cbdff874d3c837859b2815751bfcc13ee205b2f26c575
+aws/conflict/generated-aws.json 6.73.0  eed6bb0f023c5a9b9f01a2298710977e32a1c906c1e9678a6d67813ab4d33fdb
 aws/conflict/generated-aws.json 6.8.0  87fe4178d15c25a01dd4620f7a5f0915b7bf9185b8aef7ded282affe060745e0
 aws/conflict/generated-aws.json 6.9.0  d62e7cf81218641894eeceafffe6b1f0e19bd5febda5985e2ce3fec3cf5493f0
 aws/dependency/enforcement.json 5.100.0  8e1eb81b5518748ea5193ef5af5d6f0cd179a29077a761b6ba5aa5b8574824f7
@@ -233,6 +237,8 @@ aws/dependency/enforcement.json 6.69.1  01f0fd6d11c20a285d1a821fe035ee625513b7c3
 aws/dependency/enforcement.json 6.7.0  42b8f2be738c5dde4777833d7336da5e0e95426dd221ba99cade322ed14bc7da
 aws/dependency/enforcement.json 6.70.0  99b6eb230d6a784a127490ff0dc8b561f7b93d217c131dd68cb89259afe9071a
 aws/dependency/enforcement.json 6.71.0  600f234024a1940cbb30cc954a9e1f8f0b098ae0f289b02c6c609863b429a408
+aws/dependency/enforcement.json 6.72.0  07ee95f304dec626b6351c8fb4695da0c46d6d7d85af731c020c98877a61f2ae
+aws/dependency/enforcement.json 6.73.0  f52d122d7466361e09900c1c893ea4c227abe8d43f81ab345a68bf3ed13dcfd1
 aws/dependency/enforcement.json 6.8.0  6832666eb821649db7546c5da2473e9b421aeccab1dbf732551edf015f2ce6a1
 aws/dependency/enforcement.json 6.9.0  564b2363426e87af1887c6e9e448c8290c189fb11e1ef2eb0f94d03107199516
 aws/dependency/rules.json 5.100.0  9228c9ed12e9d9b5b1049e6b7f1d5d6a660055c1744e32ed423071266c20ac65
@@ -312,6 +318,8 @@ aws/dependency/rules.json 6.69.1  87da97ce6278d582578689c6e7ba4f37490edac0d7ebce
 aws/dependency/rules.json 6.7.0  bfe58ca32d2d966ce7d5ebe84afacbc3819ae63a2a601b21d7b1559b476484b8
 aws/dependency/rules.json 6.70.0  68dcd3ecb0f8bf5bbeb2a7403eb214e304e2979ce2679b220ab48b834beaf86c
 aws/dependency/rules.json 6.71.0  1bd9030bccd78ab1bf87ea0fb503c62a01bcf8c03f5d5638fe67e43d5ac3cebb
+aws/dependency/rules.json 6.72.0  a729b9abc4cfa890ebe9770b2b667e8a7354eeb47b08075243a7442f6f325425
+aws/dependency/rules.json 6.73.0  7822e71b4d777b525d4e966e65ffdb6121c16586b3dfed1b2fde8d537361bc1f
 aws/dependency/rules.json 6.8.0  daf2e82b8a885832134872b5c568404f282ad54a1ff9bf599f80725e6b5d5a9c
 aws/dependency/rules.json 6.9.0  1b7fa188a4bf81c1891e5907c32094985839edf096ffd3cfa37a11bfc753a636
 aws/generated/aws.json 5.100.0  3c0d7401a7a6ef5347d8ec038ca278cd9a00ee9e1b852a6357ba45fc63c73623
@@ -391,6 +399,8 @@ aws/generated/aws.json 6.69.1  7799a44cc92cd1c1548eb207c361031c4abd5e7dd6a075346
 aws/generated/aws.json 6.7.0  ad7e7162b9555857f1d5b80c39e7043e7bb36337e12adea4687d950d966090b2
 aws/generated/aws.json 6.70.0  89a81beda51bac3f64714d4783df447ffb5fee7bae78ee6ddde85d392fd7e728
 aws/generated/aws.json 6.71.0  27a8312572ca871f6ce6ac90a6bcf06ccaa7358bf8641de788c62412c38072fb
+aws/generated/aws.json 6.72.0  332283ffa74a00376dcccac4fbf3b2b0e595948b7ea17ccd8c79053ca790d944
+aws/generated/aws.json 6.73.0  3df981f4f3146d0158dacb6dae460a0215ba2a870493cfb5deddb62f077ec416
 aws/generated/aws.json 6.8.0  b4116f518596390c8ecac5f8b215b8045e5ca21a56044e9ab34984a598eb23dd
 aws/generated/aws.json 6.9.0  1a187afa7aff1762ccb964d8557eb2393c6507c65db1620c32e06a1c821c92d1
 aws/generated/quota-aws.json 5.100.0  1d19463e836b61e1e778b446d59dc305dba605662601c429fa528525f0b7b5d4
@@ -470,6 +480,8 @@ aws/generated/quota-aws.json 6.69.1  c4b67ed5c66e61cf64e586dfcabc32d0df3aaefd507
 aws/generated/quota-aws.json 6.7.0  a7b05c74f07547dc865c90c909a2006cc16d40ee2578c12c086aa905db56df22
 aws/generated/quota-aws.json 6.70.0  2e14aee3a9bd0ee54566165a3054658b2b0eeeba2dee7a0dccb5c9df0a44b0c4
 aws/generated/quota-aws.json 6.71.0  f5770f4a438d0f7a77653955f0ecdab8981b933f4fec961c0a3d5a82d013bc5d
+aws/generated/quota-aws.json 6.72.0  bf10fff001e65b6035ebf4bbad2b79c1b4916a529aeab3203be29ed246ee0f20
+aws/generated/quota-aws.json 6.73.0  e26ddc57fb23b1ef83921b29b74d368f8a1dd362af7cbe497ced475a4111bd50
 aws/generated/quota-aws.json 6.8.0  6ec8038e23db460c0ba4feadda3f02ba4e1aa93deb6b682495a163cba6a5e924
 aws/generated/quota-aws.json 6.9.0  c16484982bb42a6e1dfb7ef19225bbc25ef85810b18aa85a4a5123fbce215a73
 aws/generated/quota-counter-aws.json 5.100.0  7b283b13c071654980598545c5221870abda7a3e1562c77ade46a03b7991dbae
@@ -549,6 +561,8 @@ aws/generated/quota-counter-aws.json 6.69.1  15eebb8491af4a288f1e7c0b266404fd5c6
 aws/generated/quota-counter-aws.json 6.7.0  7863e0f78e6d8c2a6707a17c723099eda1b51dd9c279d1a1014eeabfe05fecec
 aws/generated/quota-counter-aws.json 6.70.0  99178d744b2838d167d57dff79f7877314db45f760071f299d32f8972ecd0839
 aws/generated/quota-counter-aws.json 6.71.0  fe111c1cf98cee4c5402f25d62479352894edf8b3f3ffa6b40144780c674a0f1
+aws/generated/quota-counter-aws.json 6.72.0  2b81211fa5b5006dc292d700d18047ee7d1f10e8ba053a81353fe5fa61d81d00
+aws/generated/quota-counter-aws.json 6.73.0  aa3040acf9711c8de66d164f711943578ba2a0cf7ace6cba283659b7dd3ecc01
 aws/generated/quota-counter-aws.json 6.8.0  504bcee48868f5961d0d37ddcdb4f30f5bb1180aeff0a33aecccae46165ff4dd
 aws/generated/quota-counter-aws.json 6.9.0  1244529585b0d4cb94dc2dbb35d1f96ea2f6ba3ed08dbc3d14338b85f162a1db
 aws/generated/verified-aws.json 5.100.0  7295cbe2dc9660211a3a913511c4e125c186aad0093e0765cbca5b79c2c4c607
@@ -628,6 +642,8 @@ aws/generated/verified-aws.json 6.69.1  b2ea58115fb0e11cc0ac82bd85049f4108e0774e
 aws/generated/verified-aws.json 6.7.0  c6f153834ddcf31fed0ee1bf00cc517273c026b24c1c4d46d09cda136f1260e9
 aws/generated/verified-aws.json 6.70.0  99808a856276499eba6d2a451c687f0d2ebe5aa8064be3d24b5f8b33cd484344
 aws/generated/verified-aws.json 6.71.0  7abc5e14dfd4799dd5eefa41ccf6efbfe4f74b78d826942c8a9885f0c43cad1d
+aws/generated/verified-aws.json 6.72.0  91dfe06e65b49f5923c5246b315aa336e03995ff5274f0beea4fc5bb9a66d8cf
+aws/generated/verified-aws.json 6.73.0  950ca5f7714919b57d5e435b00008aaadf657cae3e6f5c67214a05f98eaccba8
 aws/generated/verified-aws.json 6.8.0  37e000a69ffc30682b6c9ad328e1a937786c8c5ac7fb4dbb0d5166d6cad47019
 aws/generated/verified-aws.json 6.9.0  551161b64dedfc22b7fe3fff87ebeb530432721435f954cdfb9a66043d68d083
 aws/lookup/conflict-specs.json 5.100.0  d475694e8970416278509d2088b3d45228e41d6a586fe7d196d3b0fe28e4fce6
@@ -707,6 +723,8 @@ aws/lookup/conflict-specs.json 6.69.1  3dba4d0cc82532cc9881e10b088b9552a5b341549
 aws/lookup/conflict-specs.json 6.7.0  a972971e3bd38373b6af66abfd958419b9ba956b0ac111ced957bb76cdb498ba
 aws/lookup/conflict-specs.json 6.70.0  3dba4d0cc82532cc9881e10b088b9552a5b3415490cbe80f600ab6176cbe511b
 aws/lookup/conflict-specs.json 6.71.0  3dba4d0cc82532cc9881e10b088b9552a5b3415490cbe80f600ab6176cbe511b
+aws/lookup/conflict-specs.json 6.72.0  3dba4d0cc82532cc9881e10b088b9552a5b3415490cbe80f600ab6176cbe511b
+aws/lookup/conflict-specs.json 6.73.0  3dba4d0cc82532cc9881e10b088b9552a5b3415490cbe80f600ab6176cbe511b
 aws/lookup/conflict-specs.json 6.8.0  a972971e3bd38373b6af66abfd958419b9ba956b0ac111ced957bb76cdb498ba
 aws/lookup/conflict-specs.json 6.9.0  a972971e3bd38373b6af66abfd958419b9ba956b0ac111ced957bb76cdb498ba
 aws/lookup/specs.json 5.100.0  a95f66e918a33f73d368775890b7eaf31415fa8b092fe0c6a20517d94fe4ed27
@@ -786,5 +804,7 @@ aws/lookup/specs.json 6.69.1  56b069dbd8574aba08a23fac8d535a15884998c1361096ecdb
 aws/lookup/specs.json 6.7.0  d2783513e034b2b5e674539ac0abbbbee097b3124c8e952bdcfd6f2277e8dca1
 aws/lookup/specs.json 6.70.0  63081e870180594506170853174e5ae601dd75b3076761cdaf4c812e47914ce1
 aws/lookup/specs.json 6.71.0  49985d5bd298fdf15535532dbccd7901fcf7eb8b3be35c277d891dcebd782439
+aws/lookup/specs.json 6.72.0  22da142ebeffd6843a4a591eb41b90325977f89584754f045a3eeeba3dc1a632
+aws/lookup/specs.json 6.73.0  22da142ebeffd6843a4a591eb41b90325977f89584754f045a3eeeba3dc1a632
 aws/lookup/specs.json 6.8.0  d2783513e034b2b5e674539ac0abbbbee097b3124c8e952bdcfd6f2277e8dca1
 aws/lookup/specs.json 6.9.0  d2783513e034b2b5e674539ac0abbbbee097b3124c8e952bdcfd6f2277e8dca1
