@@ -6296,6 +6296,40 @@
     "aws:TagKeys"
    ]
   },
+  "bedrock:createblueprint": {
+   "resources": [],
+   "condition_keys": [
+    "aws:RequestTag/${TagKey}",
+    "aws:TagKeys"
+   ]
+  },
+  "bedrock:createdataautomationlibrary": {
+   "resources": [],
+   "condition_keys": [
+    "aws:RequestTag/${TagKey}",
+    "aws:TagKeys"
+   ]
+  },
+  "bedrock:createdataautomationproject": {
+   "resources": [
+    {
+     "type": "blueprint",
+     "formats": [
+      "arn:${Partition}:bedrock:${Region}:${Account}:blueprint/${BlueprintId}"
+     ]
+    },
+    {
+     "type": "data-automation-library",
+     "formats": [
+      "arn:${Partition}:bedrock:${Region}:${Account}:data-automation-library/${DataAutomationLibraryId}"
+     ]
+    }
+   ],
+   "condition_keys": [
+    "aws:RequestTag/${TagKey}",
+    "aws:TagKeys"
+   ]
+  },
   "bedrock:createdatasource": {
    "resources": [
     {
@@ -6546,12 +6580,42 @@
     }
    ]
   },
+  "bedrock:getblueprint": {
+   "resources": [
+    {
+     "type": "blueprint",
+     "formats": [
+      "arn:${Partition}:bedrock:${Region}:${Account}:blueprint/${BlueprintId}"
+     ]
+    }
+   ]
+  },
   "bedrock:getcustommodel": {
    "resources": [
     {
      "type": "custom-model",
      "formats": [
       "arn:${Partition}:bedrock:${Region}:${Account}:custom-model/${ResourceId}"
+     ]
+    }
+   ]
+  },
+  "bedrock:getdataautomationlibrary": {
+   "resources": [
+    {
+     "type": "data-automation-library",
+     "formats": [
+      "arn:${Partition}:bedrock:${Region}:${Account}:data-automation-library/${DataAutomationLibraryId}"
+     ]
+    }
+   ]
+  },
+  "bedrock:getdataautomationproject": {
+   "resources": [
+    {
+     "type": "data-automation-project",
+     "formats": [
+      "arn:${Partition}:bedrock:${Region}:${Account}:data-automation-project/${ProjectId}"
      ]
     }
    ]
@@ -6670,6 +6734,34 @@
      "type": "provisioned-model",
      "formats": [
       "arn:${Partition}:bedrock:${Region}:${Account}:provisioned-model/${ResourceId}"
+     ]
+    }
+   ]
+  },
+  "bedrock:getresourcepolicy": {
+   "resources": [
+    {
+     "type": "custom-model",
+     "formats": [
+      "arn:${Partition}:bedrock:${Region}:${Account}:custom-model/${ResourceId}"
+     ]
+    },
+    {
+     "type": "guardrail",
+     "formats": [
+      "arn:${Partition}:bedrock:${Region}:${Account}:guardrail/${GuardrailId}"
+     ]
+    },
+    {
+     "type": "guardrail-profile",
+     "formats": [
+      "arn:${Partition}:bedrock:${Region}:${Account}:guardrail-profile/${ResourceId}"
+     ]
+    },
+    {
+     "type": "knowledge-base",
+     "formats": [
+      "arn:${Partition}:bedrock:${Region}:${Account}:knowledge-base/${KnowledgeBaseId}"
      ]
     }
    ]
@@ -6888,6 +6980,38 @@
   },
   "bedrock:putmodelinvocationloggingconfiguration": {
    "resources": []
+  },
+  "bedrock:putresourcepolicy": {
+   "resources": [
+    {
+     "type": "custom-model",
+     "formats": [
+      "arn:${Partition}:bedrock:${Region}:${Account}:custom-model/${ResourceId}"
+     ]
+    },
+    {
+     "type": "guardrail",
+     "formats": [
+      "arn:${Partition}:bedrock:${Region}:${Account}:guardrail/${GuardrailId}"
+     ]
+    },
+    {
+     "type": "guardrail-profile",
+     "formats": [
+      "arn:${Partition}:bedrock:${Region}:${Account}:guardrail-profile/${ResourceId}"
+     ]
+    },
+    {
+     "type": "knowledge-base",
+     "formats": [
+      "arn:${Partition}:bedrock:${Region}:${Account}:knowledge-base/${KnowledgeBaseId}"
+     ]
+    }
+   ],
+   "condition_keys": [
+    "aws:RequestTag/${TagKey}",
+    "aws:TagKeys"
+   ]
   },
   "bedrock:putusecaseformodelaccess": {
    "resources": []
@@ -11272,6 +11396,16 @@
   "config:describeretentionconfigurations": {
    "resources": []
   },
+  "config:getconnector": {
+   "resources": [
+    {
+     "type": "Connector",
+     "formats": [
+      "arn:${Partition}:config:${Region}:${Account}:connector/${Provider}/${ProviderId}/${ConnectorId}"
+     ]
+    }
+   ]
+  },
   "config:getorganizationcustomrulepolicy": {
    "resources": [
     {
@@ -11404,6 +11538,20 @@
       "arn:${Partition}:config:${Region}:${Account}:conformance-pack/${ConformancePackName}/${ConformancePackId}"
      ]
     }
+   ]
+  },
+  "config:putconnector": {
+   "resources": [
+    {
+     "type": "Connector",
+     "formats": [
+      "arn:${Partition}:config:${Region}:${Account}:connector/${Provider}/${ProviderId}/${ConnectorId}"
+     ]
+    }
+   ],
+   "condition_keys": [
+    "aws:RequestTag/${TagKey}",
+    "aws:TagKeys"
    ]
   },
   "config:putdeliverychannel": {
@@ -15185,6 +15333,20 @@
     "dsql:WitnessRegion"
    ]
   },
+  "dsql:createstream": {
+   "resources": [
+    {
+     "type": "Cluster",
+     "formats": [
+      "arn:${Partition}:dsql:${Region}:${Account}:cluster/${Identifier}"
+     ]
+    }
+   ],
+   "condition_keys": [
+    "aws:RequestTag/${TagKey}",
+    "aws:TagKeys"
+   ]
+  },
   "dsql:getcluster": {
    "resources": [
     {
@@ -15201,6 +15363,16 @@
      "type": "Cluster",
      "formats": [
       "arn:${Partition}:dsql:${Region}:${Account}:cluster/${Identifier}"
+     ]
+    }
+   ]
+  },
+  "dsql:getstream": {
+   "resources": [
+    {
+     "type": "Stream",
+     "formats": [
+      "arn:${Partition}:dsql:${Region}:${Account}:cluster/${ClusterId}/stream/${StreamId}"
      ]
     }
    ]
@@ -19792,6 +19964,12 @@
     "ec2:Region"
    ]
   },
+  "ec2:disablecapacitymanager": {
+   "resources": [],
+   "condition_keys": [
+    "ec2:Region"
+   ]
+  },
   "ec2:disableebsencryptionbydefault": {
    "resources": [],
    "condition_keys": [
@@ -19924,6 +20102,12 @@
     "ec2:Region"
    ]
   },
+  "ec2:enablecapacitymanager": {
+   "resources": [],
+   "condition_keys": [
+    "ec2:Region"
+   ]
+  },
   "ec2:enableebsencryptionbydefault": {
    "resources": [],
    "condition_keys": [
@@ -20044,6 +20228,12 @@
    ]
   },
   "ec2:getallowedimagessettings": {
+   "resources": [],
+   "condition_keys": [
+    "ec2:Region"
+   ]
+  },
+  "ec2:getcapacitymanagerattributes": {
    "resources": [],
    "condition_keys": [
     "ec2:Region"
@@ -32238,6 +32428,29 @@
     "lambda:SubnetIds"
    ]
   },
+  "lambda:createwebfunctionendpoint": {
+   "resources": [
+    {
+     "type": "webFunction",
+     "formats": [
+      "arn:${Partition}:lambda:${Region}:${Account}:web-function/${FunctionName}"
+     ]
+    }
+   ],
+   "condition_keys": [
+    "lambda:Request/WebFunctionAuthType"
+   ]
+  },
+  "lambda:createwebfunctionrevision": {
+   "resources": [
+    {
+     "type": "webFunction",
+     "formats": [
+      "arn:${Partition}:lambda:${Region}:${Account}:web-function/${FunctionName}"
+     ]
+    }
+   ]
+  },
   "lambda:getalias": {
    "resources": [
     {
@@ -32453,6 +32666,39 @@
      "type": "function",
      "formats": [
       "arn:${Partition}:lambda:${Region}:${Account}:function:${FunctionName}"
+     ]
+    }
+   ]
+  },
+  "lambda:getwebfunction": {
+   "resources": [
+    {
+     "type": "webFunction",
+     "formats": [
+      "arn:${Partition}:lambda:${Region}:${Account}:web-function/${FunctionName}"
+     ]
+    }
+   ]
+  },
+  "lambda:getwebfunctionendpoint": {
+   "resources": [
+    {
+     "type": "webFunctionEndpoint",
+     "formats": [
+      "arn:${Partition}:lambda:${Region}:${Account}:web-function/${FunctionName}/endpoint/${EndpointName}"
+     ]
+    }
+   ],
+   "condition_keys": [
+    "lambda:Resource/WebFunctionAuthType"
+   ]
+  },
+  "lambda:getwebfunctionrevision": {
+   "resources": [
+    {
+     "type": "webFunctionRevision",
+     "formats": [
+      "arn:${Partition}:lambda:${Region}:${Account}:web-function/${FunctionName}/revision/${RevisionId}"
      ]
     }
    ]
@@ -36269,6 +36515,326 @@
     }
    ]
   },
+  "network-security-manager:createdeployment": {
+   "resources": [
+    {
+     "type": "policy",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:policy:${PolicyId}"
+     ]
+    },
+    {
+     "type": "policy-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:policy:${PolicyId}:${VersionNumber}"
+     ]
+    },
+    {
+     "type": "scope",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:scope:${ScopeId}"
+     ]
+    },
+    {
+     "type": "scope-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:scope:${ScopeId}:${VersionNumber}"
+     ]
+    }
+   ],
+   "condition_keys": [
+    "aws:RequestTag/${TagKey}",
+    "aws:TagKeys"
+   ]
+  },
+  "network-security-manager:createpolicy": {
+   "resources": [
+    {
+     "type": "rule",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:rule:${RuleId}"
+     ]
+    },
+    {
+     "type": "rule-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:rule:${RuleId}:${VersionNumber}"
+     ]
+    },
+    {
+     "type": "template",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:template:${TemplateId}"
+     ]
+    },
+    {
+     "type": "template-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:template:${TemplateId}:${VersionNumber}"
+     ]
+    }
+   ],
+   "condition_keys": [
+    "aws:RequestTag/${TagKey}",
+    "aws:TagKeys"
+   ]
+  },
+  "network-security-manager:createrule": {
+   "resources": [],
+   "condition_keys": [
+    "aws:RequestTag/${TagKey}",
+    "aws:TagKeys"
+   ]
+  },
+  "network-security-manager:createscope": {
+   "resources": [],
+   "condition_keys": [
+    "aws:RequestTag/${TagKey}",
+    "aws:TagKeys"
+   ]
+  },
+  "network-security-manager:createtemplate": {
+   "resources": [
+    {
+     "type": "rule",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:rule:${RuleId}"
+     ]
+    },
+    {
+     "type": "rule-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:rule:${RuleId}:${VersionNumber}"
+     ]
+    }
+   ],
+   "condition_keys": [
+    "aws:RequestTag/${TagKey}",
+    "aws:TagKeys"
+   ]
+  },
+  "network-security-manager:getadminaccount": {
+   "resources": []
+  },
+  "network-security-manager:getdeployment": {
+   "resources": [
+    {
+     "type": "deployment",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:deployment:${DeploymentId}"
+     ]
+    },
+    {
+     "type": "deployment-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:deployment:${DeploymentId}:${VersionNumber}"
+     ]
+    }
+   ]
+  },
+  "network-security-manager:getpolicy": {
+   "resources": [
+    {
+     "type": "policy",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:policy:${PolicyId}"
+     ]
+    },
+    {
+     "type": "policy-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:policy:${PolicyId}:${VersionNumber}"
+     ]
+    }
+   ]
+  },
+  "network-security-manager:getrule": {
+   "resources": [
+    {
+     "type": "rule",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:rule:${RuleId}"
+     ]
+    },
+    {
+     "type": "rule-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:rule:${RuleId}:${VersionNumber}"
+     ]
+    }
+   ]
+  },
+  "network-security-manager:getscope": {
+   "resources": [
+    {
+     "type": "scope",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:scope:${ScopeId}"
+     ]
+    },
+    {
+     "type": "scope-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:scope:${ScopeId}:${VersionNumber}"
+     ]
+    }
+   ]
+  },
+  "network-security-manager:gettemplate": {
+   "resources": [
+    {
+     "type": "template",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:template:${TemplateId}"
+     ]
+    },
+    {
+     "type": "template-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:template:${TemplateId}:${VersionNumber}"
+     ]
+    }
+   ]
+  },
+  "network-security-manager:listtagsforresource": {
+   "resources": [
+    {
+     "type": "deployment",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:deployment:${DeploymentId}"
+     ]
+    },
+    {
+     "type": "deployment-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:deployment:${DeploymentId}:${VersionNumber}"
+     ]
+    },
+    {
+     "type": "policy",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:policy:${PolicyId}"
+     ]
+    },
+    {
+     "type": "policy-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:policy:${PolicyId}:${VersionNumber}"
+     ]
+    },
+    {
+     "type": "rule",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:rule:${RuleId}"
+     ]
+    },
+    {
+     "type": "rule-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:rule:${RuleId}:${VersionNumber}"
+     ]
+    },
+    {
+     "type": "scope",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:scope:${ScopeId}"
+     ]
+    },
+    {
+     "type": "scope-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:scope:${ScopeId}:${VersionNumber}"
+     ]
+    },
+    {
+     "type": "template",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:template:${TemplateId}"
+     ]
+    },
+    {
+     "type": "template-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:template:${TemplateId}:${VersionNumber}"
+     ]
+    }
+   ],
+   "condition_keys": [
+    "aws:ResourceTag/${TagKey}"
+   ]
+  },
+  "network-security-manager:putadminaccount": {
+   "resources": []
+  },
+  "network-security-manager:tagresource": {
+   "resources": [
+    {
+     "type": "deployment",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:deployment:${DeploymentId}"
+     ]
+    },
+    {
+     "type": "deployment-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:deployment:${DeploymentId}:${VersionNumber}"
+     ]
+    },
+    {
+     "type": "policy",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:policy:${PolicyId}"
+     ]
+    },
+    {
+     "type": "policy-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:policy:${PolicyId}:${VersionNumber}"
+     ]
+    },
+    {
+     "type": "rule",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:rule:${RuleId}"
+     ]
+    },
+    {
+     "type": "rule-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:rule:${RuleId}:${VersionNumber}"
+     ]
+    },
+    {
+     "type": "scope",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:scope:${ScopeId}"
+     ]
+    },
+    {
+     "type": "scope-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:scope:${ScopeId}:${VersionNumber}"
+     ]
+    },
+    {
+     "type": "template",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:template:${TemplateId}"
+     ]
+    },
+    {
+     "type": "template-snapshot",
+     "formats": [
+      "arn:${Partition}:network-security-manager:${Region}:${Account}:template:${TemplateId}:${VersionNumber}"
+     ]
+    }
+   ],
+   "condition_keys": [
+    "aws:RequestTag/${TagKey}",
+    "aws:ResourceTag/${TagKey}",
+    "aws:TagKeys"
+   ]
+  },
   "networkflowmonitor:createmonitor": {
    "resources": [
     {
@@ -39302,6 +39868,9 @@
     "aws:TagKeys"
    ]
   },
+  "quicksight:describeaccountcustompermission": {
+   "resources": []
+  },
   "quicksight:describeaccountsettings": {
    "resources": []
   },
@@ -39892,6 +40461,9 @@
     "aws:RequestTag/${TagKey}",
     "aws:TagKeys"
    ]
+  },
+  "quicksight:updateaccountcustompermission": {
+   "resources": []
   },
   "quicksight:updateaccountsettings": {
    "resources": []
@@ -40740,6 +41312,29 @@
     "rds:req-tag/${TagKey}"
    ]
   },
+  "rds:createtenantdatabase": {
+   "resources": [
+    {
+     "type": "db",
+     "formats": [
+      "arn:${Partition}:rds:${Region}:${Account}:db:${DbInstanceName}"
+     ]
+    },
+    {
+     "type": "tenant-database",
+     "formats": [
+      "arn:${Partition}:rds:${Region}:${Account}:tenant-database:${TenantResourceId}"
+     ]
+    }
+   ],
+   "condition_keys": [
+    "aws:RequestTag/${TagKey}",
+    "aws:TagKeys",
+    "rds:ManageMasterUserPassword",
+    "rds:TenantDatabaseName",
+    "rds:req-tag/${TagKey}"
+   ]
+  },
   "rds:describecertificates": {
    "resources": []
   },
@@ -41033,6 +41628,22 @@
      "type": "ri",
      "formats": [
       "arn:${Partition}:rds:${Region}:${Account}:ri:${ReservedDbInstanceName}"
+     ]
+    }
+   ]
+  },
+  "rds:describetenantdatabases": {
+   "resources": [
+    {
+     "type": "db",
+     "formats": [
+      "arn:${Partition}:rds:${Region}:${Account}:db:${DbInstanceName}"
+     ]
+    },
+    {
+     "type": "tenant-database",
+     "formats": [
+      "arn:${Partition}:rds:${Region}:${Account}:tenant-database:${TenantResourceId}"
      ]
     }
    ]
@@ -51004,6 +51615,13 @@
     "aws:TagKeys"
    ]
   },
+  "sms-voice:createprotectconfiguration": {
+   "resources": [],
+   "condition_keys": [
+    "aws:RequestTag/${TagKey}",
+    "aws:TagKeys"
+   ]
+  },
   "sms-voice:describeconfigurationsets": {
    "resources": [
     {
@@ -51056,6 +51674,16 @@
      "type": "Pool",
      "formats": [
       "arn:${Partition}:sms-voice:${Region}:${Account}:pool/${PoolId}"
+     ]
+    }
+   ]
+  },
+  "sms-voice:describeprotectconfigurations": {
+   "resources": [
+    {
+     "type": "ProtectConfiguration",
+     "formats": [
+      "arn:${Partition}:sms-voice:${Region}:${Account}:protect-configuration/${ProtectConfigurationId}"
      ]
     }
    ]
@@ -51367,6 +51995,26 @@
      "type": "Pool",
      "formats": [
       "arn:${Partition}:sms-voice:${Region}:${Account}:pool/${PoolId}"
+     ]
+    }
+   ]
+  },
+  "sms-voice:updateprotectconfiguration": {
+   "resources": [
+    {
+     "type": "ProtectConfiguration",
+     "formats": [
+      "arn:${Partition}:sms-voice:${Region}:${Account}:protect-configuration/${ProtectConfigurationId}"
+     ]
+    }
+   ]
+  },
+  "sms-voice:updateprotectconfigurationcountryruleset": {
+   "resources": [
+    {
+     "type": "ProtectConfiguration",
+     "formats": [
+      "arn:${Partition}:sms-voice:${Region}:${Account}:protect-configuration/${ProtectConfigurationId}"
      ]
     }
    ]

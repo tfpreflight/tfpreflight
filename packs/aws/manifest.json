@@ -2,18 +2,18 @@
   "schema_version": 3,
   "provider": "aws",
   "files": {
-    "aws/conflict/aws.json": "d7e291451389ce654eabb931972ffc872e69681871c3c3cc818d5320f5a1683d",
-    "aws/conflict/generated-aws.json": "e2b7f8a53541cd4a9d10917ddf24efc61913fbc3b675d0363089687d900d62e7",
-    "aws/dependency/enforcement.json": "76ba319428533320caaaf9fb4236e8b837c42bc6615bb9eb93791d3cef8e6e69",
-    "aws/dependency/rules.json": "994accdc9ac46d0bae6f64f1fba3cb16865aacb0c2a62eef515e31ba297a8642",
-    "aws/generated/aws.json": "b60ab8259e2106d8e7a86271d45ca3b298550a3635e5f9798b33d310fe878f95",
-    "aws/generated/quota-aws.json": "9d82bd8b05755467e93525bb2613ab686723450116d04d416eb10cac0c48e0f3",
-    "aws/generated/quota-counter-aws.json": "85f59751f7d710623b4a8f7f911238b1bca19a39c7cd6f3a66070199d94c3faa",
-    "aws/generated/verified-aws.json": "d6d18c2e6f8f67ce6ca52b2d1460ea174104dd5555198f22bfd2e75f44e58656",
-    "aws/iam/actions.json": "0b6c8cf3176f305be0c7a7fb327cab7b0c6e9d0921470ca415bcfae5bcb98e8f",
+    "aws/conflict/aws.json": "d257f4e94a413e46cc5063b8af83f6a2b7cada855d9d4ff4879b88d536a8e0da",
+    "aws/conflict/generated-aws.json": "e551db07a819cab1ae4b108219b93a35cd13f1f0b110700ee82cca8173e6e731",
+    "aws/dependency/enforcement.json": "50dffe85517c96e2a9e7c9d38e6965149ec75b75a367edf303549227f9981578",
+    "aws/dependency/rules.json": "e55035b670f59b333e5fc71a903c3549f9faf3f8ba8c5d37faec297b77c8372a",
+    "aws/generated/aws.json": "f73042071dc50299b8edd8a902e36c7cf54353345e61eb91c646115fdae84189",
+    "aws/generated/quota-aws.json": "b6ca0b4e66e4048533905c2865e3fbe613c11605c87384e3cc842e56644943ba",
+    "aws/generated/quota-counter-aws.json": "0ca53c5522cc6da245e20488d07fb3ff78aeae8328b46c892c7bec04bbbeaf2f",
+    "aws/generated/verified-aws.json": "61f1fea3b3e2d1b05b19a975ccbf4320ba98f5cadeffa9d6690c742d991d159b",
+    "aws/iam/actions.json": "c2bca190947d9b8980032088cf45173d483aa4f83176276179977f465fe97721",
     "aws/knowledge/v1.json": "7760076dd3bd5b5dc643a6fa4d118f79480051c03387bdc54efd2a06be65a0ff",
-    "aws/lookup/conflict-specs.json": "8c641612547fa33a71a455182cf231a247b4baa26b727659d988562a75cf8c96",
-    "aws/lookup/specs.json": "819cc5c30bcb9f9d297dbb7341b41336e4dbf02ce662cfa8cadc7215e9fdde54"
+    "aws/lookup/conflict-specs.json": "5e7d7f879c7ae7fa7caf13526c9588b87e1ebb7d049c9e3151f59273f753a50d",
+    "aws/lookup/specs.json": "4a1aef16b91c2940e4e08f072dea79d75b0507b3c91d64568a2555f6a01bda3e"
   },
   "versions": [
     "5.98.0",
@@ -94,6 +94,8 @@
     "6.69.0",
     "6.69.1",
     "6.70.0",
-    "6.71.0"
+    "6.71.0",
+    "6.72.0",
+    "6.73.0"
   ]
 }
